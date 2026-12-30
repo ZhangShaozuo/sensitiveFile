@@ -1,0 +1,72 @@
+[
+  {
+    "text": "我的银行卡号是 4242424242424242",
+    "corpus": [
+      {
+        "sensitiveLabel": "bank_card",
+        "matchContent": "4242424242424242",
+        "matchNumber": 1
+      }
+    ],
+    "manual": []
+  },
+  {
+    "text": "订单号 4242424242424242",
+    "corpus": [
+      {
+        "sensitiveLabel": "bank_card",
+        "matchContent": "4242424242424242",
+        "matchNumber": 1
+      }
+    ],
+    "manual": []
+  },
+  {
+    "text": "身份证号 420106198210098260",
+    "corpus": [
+      {
+        "sensitiveLabel": "bank_card",
+        "matchContent": "4201061982100982",
+        "matchNumber": 1
+      },
+      {
+        "sensitiveLabel": "phone",
+        "matchContent": "19821009826",
+        "matchNumber": 1
+      },
+      {
+        "sensitiveLabel": "id_number",
+        "matchContent": "420106198210098260",
+        "matchNumber": 1
+      }
+    ],
+    "manual": []
+  },
+  {
+    "text": "门锁密码是 386219",
+    "corpus": [],
+    "manual": [
+      {
+        "sensitiveLabel": "door_code",
+        "matchContent": "386219",
+        "matchNumber": 1
+      }
+    ]
+  },
+  {
+    "text": "门锁密码测测测测测测测测测测测测测测测测测测测测测测测测386219",
+    "corpus": [],
+    "manual": []
+  },
+  {
+    "text": "医生说我没有糖尿病",
+    "corpus": [],
+    "manual": [
+      {
+        "sensitiveLabel": "medical_word",
+        "matchContent": "糖尿病",
+        "matchNumber": 1
+      }
+    ]
+  }
+]

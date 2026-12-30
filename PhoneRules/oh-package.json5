@@ -1,0 +1,7 @@
+{
+  "modelVersion": "6.0.1",
+  "name": "scanfilebench",
+  "version": "1.0.0",
+  "description": "文本规则对照",
+  "dependencies": {}
+}

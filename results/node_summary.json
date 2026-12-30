@@ -1,0 +1,182 @@
+{
+  "formal": {
+    "n": 5000,
+    "labels": {
+      "bank_card": {
+        "tp": 862,
+        "fp": 1542,
+        "fn": 0
+      },
+      "phone": {
+        "tp": 4400,
+        "fp": 1832,
+        "fn": 0
+      },
+      "id_number": {
+        "tp": 1812,
+        "fp": 0,
+        "fn": 0
+      },
+      "email": {
+        "tp": 931,
+        "fp": 0,
+        "fn": 0
+      },
+      "passport": {
+        "tp": 463,
+        "fp": 0,
+        "fn": 0
+      },
+      "license_plate": {
+        "tp": 455,
+        "fp": 0,
+        "fn": 0
+      },
+      "person": {
+        "tp": 4286,
+        "fp": 2126,
+        "fn": 1024
+      },
+      "address": {
+        "tp": 567,
+        "fp": 862,
+        "fn": 862
+      }
+    },
+    "micro": {
+      "tp": 13776,
+      "fp": 6362,
+      "fn": 1886
+    },
+    "bank_alert": {
+      "tp": 862,
+      "fp": 1187,
+      "fn": 0
+    },
+    "bank_guarded": {
+      "tp": 862,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "chat": {
+    "n": 3000,
+    "labels": {
+      "bank_card": {
+        "tp": 504,
+        "fp": 381,
+        "fn": 0
+      },
+      "phone": {
+        "tp": 2261,
+        "fp": 514,
+        "fn": 0
+      },
+      "id_number": {
+        "tp": 443,
+        "fp": 0,
+        "fn": 79
+      },
+      "email": {
+        "tp": 486,
+        "fp": 7,
+        "fn": 7
+      },
+      "passport": {
+        "tp": 260,
+        "fp": 0,
+        "fn": 0
+      },
+      "license_plate": {
+        "tp": 239,
+        "fp": 0,
+        "fn": 0
+      },
+      "person": {
+        "tp": 2293,
+        "fp": 691,
+        "fn": 717
+      },
+      "address": {
+        "tp": 0,
+        "fp": 224,
+        "fn": 255
+      }
+    },
+    "micro": {
+      "tp": 6486,
+      "fp": 1817,
+      "fn": 1058
+    },
+    "bank_alert": {
+      "tp": 504,
+      "fp": 161,
+      "fn": 0
+    },
+    "bank_guarded": {
+      "tp": 504,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "combined": {
+    "n": 8000,
+    "labels": {
+      "bank_card": {
+        "tp": 1366,
+        "fp": 1923,
+        "fn": 0
+      },
+      "phone": {
+        "tp": 6661,
+        "fp": 2346,
+        "fn": 0
+      },
+      "id_number": {
+        "tp": 2255,
+        "fp": 0,
+        "fn": 79
+      },
+      "email": {
+        "tp": 1417,
+        "fp": 7,
+        "fn": 7
+      },
+      "passport": {
+        "tp": 723,
+        "fp": 0,
+        "fn": 0
+      },
+      "license_plate": {
+        "tp": 694,
+        "fp": 0,
+        "fn": 0
+      },
+      "person": {
+        "tp": 6579,
+        "fp": 2817,
+        "fn": 1741
+      },
+      "address": {
+        "tp": 567,
+        "fp": 1086,
+        "fn": 1117
+      }
+    },
+    "micro": {
+      "tp": 20262,
+      "fp": 8179,
+      "fn": 2944
+    },
+    "bank_alert": {
+      "tp": 1366,
+      "fp": 1348,
+      "fn": 0
+    },
+    "bank_guarded": {
+      "tp": 1366,
+      "fp": 0,
+      "fn": 0
+    }
+  }
+}
