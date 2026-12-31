@@ -171,19 +171,16 @@ export function aggregate(text:string,hits:Span[]):Match[]{
   return out
 }
 export function mask(text:string,hits:Span[]):string{
-  // Use only on synthetic inputs. A miss would otherwise echo potentially private text.
+  // This view masks only detected spans. No silent secondary detector.
   if(hits.length===0)return '未命中，已隐藏原文'
   const ordered=hits.slice().sort((a:Span,b:Span)=>a.start-b.start||b.end-a.end)
   let out='',end=0
   for(const h of ordered){
     if(h.start>=end)out+=text.slice(end,h.start)+'〔••••〕'
     end=Math.max(end,h.end)
-    if(secrets.includes(h.id))while(end<text.length&&test('[A-Za-z0-9_./+=~-]',text.charAt(end)))end++
+    if(secrets.includes(h.id))while(end<text.length&&test('[A-Za-z0-9_/+=~-]',text.charAt(end)))end++
   }
-  // Suppress adjacent alphanumeric tails at a truncated byte window and
-  // any unrecognised long ASCII digit / token runs in the *preview only*.
-  return (out+text.slice(end)).replace(/[A-Za-z0-9_./+=~-]{12,}|[0-9]{4,}/g,'〔••••〕')
-
+  return out+text.slice(end)
 }
 export function preview(text:string,hits:Span[]):string{
   const labels:string[]=[]

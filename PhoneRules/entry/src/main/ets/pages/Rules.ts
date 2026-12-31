@@ -30,6 +30,8 @@ function en(id:string, keys:string, re:string):Policy {
 const card='[3-6](?:[ -]?[0-9]){15}(?:[ -]?[0-9]{3})?'
 const account='[0-9]{8,23}|[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}'
 const amount='(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?'
+// Longer alternatives first, so a compound diagnosis stays intact.
+export const conditionsZh='慢性阻塞性肺疾病|慢性支气管炎|类风湿关节炎|甲减|过敏性鼻炎|急性阑尾炎|急性胃肠炎|支气管哮喘|反流性食管炎|慢性肾病|慢性胃炎|妊娠糖尿病|2型糖尿病|1型糖尿病|糖尿病|高血压|高血脂|冠心病|心脏病|心律失常|脑卒中|脑梗死|脂肪肝|胆结石|肾结石|痛风|胃溃疡|胃炎|哮喘|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|癫痫|甲亢|新冠|贫血|湿疹|偏头痛|椎间盘突出'
 const lab='(?:HbA1c|HBA1C|LDL|HDL|ALT|AST|血糖|血压|血红蛋白|glucose|Glucose|BP|血脂)?[ :：=为]*[0-9]{1,3}(?:[.][0-9]{1,2})?(?:/[0-9]{2,3})? *(?:mmol/L|mg/dL|mmHg|g/L|U/L|%|％)|阳性|阴性|positive|negative'
 const secret='[a-zA-Z0-9!@#$%^&*()_+/.,?~;|{}<>\\[\\]\\\\-]{6,128}'
 const token='[a-zA-Z0-9_./+~-]{12,512}={0,2}'
@@ -49,10 +51,10 @@ export const zh:Policy[]=[
   rule('salary','工资|月薪|年薪|薪资|薪水|税后收入',amount),
   rule('assets','净资产|资产|存款余额|存款|账户余额|可用余额|持仓市值',amount),
   rule('debt','债务|负债|欠款|欠债|贷款余额|房贷余额|尚欠',amount),
-  rule('condition','确诊|患有|诊断|病史|患上|患了|患|得了|我有|病情','糖尿病|高血压|冠心病|哮喘|慢性肾病|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|心脏病|癫痫|脑卒中|甲亢|新冠|高血脂|贫血'),
+  rule('condition','确诊|患有|诊断|病史|患上|患了|患|得了|我有|病情|查出|查出来|检查出|复查|复诊|我的|得的是|被诊断为|出院小结|检查结果|医嘱',conditionsZh),
   rule('medication','服用|用药|处方|吃药|注射|在吃|口服|使用','二甲双胍|胰岛素|阿司匹林|布洛芬|阿莫西林|氨氯地平|青霉素|舍曲林|阿托伐他汀|奥美拉唑'),
   rule('lab','检查结果|检测结果|化验结果|血糖|血压|血红蛋白|检验结果|报告显示|HbA1c|核酸',lab),
-  rule('symptom','我的症状|症状|我有|我最近|感觉|出现|一直|持续|主诉','发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸'),
+  rule('symptom','我的症状|症状|我有|我最近|感觉|出现|一直|持续|主诉|这两天|最近总是|又开始|这几天|我这周|反复出现','发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸'),
   rule('mental','确诊|患有|诊断|我有|心理状况|心理健康|正在经历|病史','抑郁症|焦虑症|焦虑障碍|双相情感障碍|精神分裂症|创伤后应激障碍|重度抑郁|强迫症|惊恐障碍'),
   rule('disability','残障|残疾|残疾证|我有|我是|患有|评定为|鉴定为','[一二三四1-4]级(?:残疾|残障)?|听力残疾|视力残疾|肢体残疾|智力残疾|听障|视障|失明|截瘫|听力障碍|视力障碍'),
   rule('treatment','治疗史|手术史|曾经|曾接受|做过|接受过|接受了|曾做过|治疗记录','化疗|放疗|透析|心脏搭桥(?:手术)?|阑尾切除术|器官移植|肾移植|康复治疗|心理治疗|手术治疗|免疫治疗'),
@@ -63,7 +65,6 @@ export const zh:Policy[]=[
   rule('verify','验证码|校验码|短信验证代码|认证码','[A-Za-z0-9]{4,8}'),
   rule('token','访问令牌|令牌|访问凭证|凭证|接口密钥|访问密钥|授权令牌|API密钥|令牌值',token)
 ]
-export const enNames:string[]=['银行卡号','银行账户号码','交易信息','工资','资产','债务','疾病／医疗状况','用药','医疗检查结果','症状','心理健康','残障信息','治疗历史','密码','OTP','PIN 码','支付密码','验证码','访问令牌／凭证']
 export const english:Policy[]=[
   en('bank_card','card number|credit card|debit card|card no|card #|cardholder number',card),
   en('account','bank account|account number|acct no|iban|account no|bank acct',account),
@@ -71,7 +72,7 @@ export const english:Policy[]=[
   en('salary','salary|monthly pay|annual income|wages|paycheck|take-home pay',amount),
   en('assets','net worth|assets|balance|savings|holdings',amount),
   en('debt','debt|outstanding loan|mortgage balance|owe|amount owed|liabilities',amount),
-  en('condition','diagnosed with|diagnosis|i have|suffers from|medical history|patient has|has been diagnosed','[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke'),
+  en('condition','diagnosed with|diagnosis|i have|suffers from|medical history|patient has|has been diagnosed|i was treated for|my doctor confirmed|i was admitted for|i was told i have|i live with','(?:[Tt]ype [12] )?[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke|[Mm]igraine|[Aa]llergic rhinitis|[Kk]idney stones?|[Gg]astritis|[Gg]out|[Ee]czema|[Bb]ronchitis|[Hh]ypothyroidism|[Aa]rthritis|[Aa]ppendicitis|COPD|[Ff]atty liver|[Rr]enal failure'),
   en('medication','taking|prescribed|medication|medications|on|prescription|i take|takes','[Mm]etformin|[Ii]nsulin|[Aa]spirin|[Ii]buprofen|[Aa]moxicillin|[Ss]ertraline|[Aa]torvastatin|[Oo]meprazole|[Ll]isinopril'),
   en('lab','lab result|test result|glucose|blood pressure|hba1c|tested|cholesterol|blood test|HbA1c|bp|result',lab),
   en('symptom','symptoms|symptom|i have|i feel|i had|reports|complains of|experiencing|i am','[Ff]ever|[Hh]eadache|[Dd]izziness|[Cc]hest pain|[Ff]atigue|[Nn]ausea|[Vv]omiting|[Cc]ough|[Ss]hortness of breath|[Aa]bdominal pain|[Pp]alpitations'),
@@ -85,10 +86,11 @@ export const english:Policy[]=[
   en('verify','verification code|security code|confirmation code|auth code|sms code|validation code','[A-Za-z0-9]{4,8}'),
   en('token','access token|api key|API key|API Key|api_key|api-key|bearer|access_token|auth token|credential|client_secret|token|secret key',token)
 ]
-export const legacy:Policy[]=[rule('door_code','门锁密码|开门密码','[0-9]{6}'),rule('medical_word','糖尿病|高血压','')]
-export const modes:string[]=['默认 · 原八类','补充 · 中文','补充 · English','补充 · 中英','原门锁与病名']
+// Numerical identifiers remain stable for benchmark CSVs. The single-item
+// workflow always uses the bilingual set. 0 is only for historical comparison.
+export const modes:string[]=['旧版八类正则基线','中文规则','英文规则','中英文规则']
 export function select(mode:number,bank:boolean=false):Policy[]{
-  const a=mode===1?zh:mode===2?english:mode===3?zh.concat(english):mode===4?legacy:policies
+  const a=mode===1?zh:mode===2?english:mode===3?zh.concat(english):policies
   return bank?a.filter((r:Policy)=>r.sensitiveLabel==='bank_card'):a
 }
 export function ids(rules:Policy[]):string[]{
@@ -101,8 +103,5 @@ export function title(id:string):string{
   if(i>=0)return zhNames[i]
   const j=policies.findIndex((p:Policy)=>p.sensitiveLabel===id)
   if(j>=0)return names[j]
-  return id==='door_code'?'门锁密码':'医疗词'
-}
-export function explainRules(rules:Policy[]):string{
-  return rules.map((p:Policy)=>title(p.sensitiveLabel)+'  ·  '+p.sensitiveLabel+'\n关键词  '+(p.keywords.join(' / ')||'不限制')+'\n正则  '+(p.regex||'不限制')).join('\n\n')
+  return id
 }

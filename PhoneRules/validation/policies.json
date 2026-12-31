@@ -192,9 +192,20 @@
         "患",
         "得了",
         "我有",
-        "病情"
+        "病情",
+        "查出",
+        "查出来",
+        "检查出",
+        "复查",
+        "复诊",
+        "我的",
+        "得的是",
+        "被诊断为",
+        "出院小结",
+        "检查结果",
+        "医嘱"
       ],
-      "regex": "糖尿病|高血压|冠心病|哮喘|慢性肾病|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|心脏病|癫痫|脑卒中|甲亢|新冠|高血脂|贫血"
+      "regex": "慢性阻塞性肺疾病|慢性支气管炎|类风湿关节炎|甲减|过敏性鼻炎|急性阑尾炎|急性胃肠炎|支气管哮喘|反流性食管炎|慢性肾病|慢性胃炎|妊娠糖尿病|2型糖尿病|1型糖尿病|糖尿病|高血压|高血脂|冠心病|心脏病|心律失常|脑卒中|脑梗死|脂肪肝|胆结石|肾结石|痛风|胃溃疡|胃炎|哮喘|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|癫痫|甲亢|新冠|贫血|湿疹|偏头痛|椎间盘突出"
     },
     {
       "sensitiveLabel": "medication",
@@ -237,7 +248,13 @@
         "出现",
         "一直",
         "持续",
-        "主诉"
+        "主诉",
+        "这两天",
+        "最近总是",
+        "又开始",
+        "这几天",
+        "我这周",
+        "反复出现"
       ],
       "regex": "发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸"
     },
@@ -558,9 +575,29 @@
         "has been diagnosed",
         "HAS BEEN DIAGNOSED",
         "Has been diagnosed",
-        "Has Been Diagnosed"
+        "Has Been Diagnosed",
+        "i was treated for",
+        "I WAS TREATED FOR",
+        "I was treated for",
+        "I Was Treated For",
+        "my doctor confirmed",
+        "MY DOCTOR CONFIRMED",
+        "My doctor confirmed",
+        "My Doctor Confirmed",
+        "i was admitted for",
+        "I WAS ADMITTED FOR",
+        "I was admitted for",
+        "I Was Admitted For",
+        "i was told i have",
+        "I WAS TOLD I HAVE",
+        "I was told i have",
+        "I Was Told I Have",
+        "i live with",
+        "I LIVE WITH",
+        "I live with",
+        "I Live With"
       ],
-      "regex": "[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke"
+      "regex": "(?:[Tt]ype [12] )?[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke|[Mm]igraine|[Aa]llergic rhinitis|[Kk]idney stones?|[Gg]astritis|[Gg]out|[Ee]czema|[Bb]ronchitis|[Hh]ypothyroidism|[Aa]rthritis|[Aa]ppendicitis|COPD|[Ff]atty liver|[Rr]enal failure"
     },
     {
       "sensitiveLabel": "medication",
@@ -938,24 +975,6 @@
         "Secret Key"
       ],
       "regex": "[a-zA-Z0-9_./+~-]{12,512}={0,2}"
-    }
-  ],
-  "diagnostics": [
-    {
-      "sensitiveLabel": "door_code",
-      "keywords": [
-        "门锁密码",
-        "开门密码"
-      ],
-      "regex": "[0-9]{6}"
-    },
-    {
-      "sensitiveLabel": "medical_word",
-      "keywords": [
-        "糖尿病",
-        "高血压"
-      ],
-      "regex": ""
     }
   ]
 }

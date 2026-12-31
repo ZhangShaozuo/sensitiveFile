@@ -2,33 +2,37 @@
 <style>
 *{box-sizing:border-box}body{font:16px/1.72 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;margin:0;background:#f5f7f6;color:#172f3d}header{background:#102f41;color:#fff}main,header div{margin:auto;max-width:1060px;padding:34px 5%}header div{padding-block:45px}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;margin:8px 0 12px}header p{margin:0;color:#d0e7ea;max-width:760px}small,b{font-weight:650;color:#006c63}header small{color:#89ded3;letter-spacing:.15em}section{margin-bottom:42px}h2{font-size:23px;line-height:1.4;margin:0 0 16px}h3{font-size:17px;margin:10px 0;color:#0a625b}em{font-style:normal;font-size:14px;color:#55707b}a{color:#065e7c;text-underline-offset:3px}p{margin:12px 0}.panel,.box{background:white;border:1px solid #d9e4e4;border-radius:14px;padding:20px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scroll{overflow:auto}table{width:100%;font-size:14px;background:#fff;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 12px;border-bottom:1px solid #d7e4e2;text-align:left;vertical-align:top}th{background:#e2eeec}table.num td,table.num th{white-space:nowrap;text-align:right}table.num :first-child{text-align:left}tr.hot{background:#ebf7f1}aside{padding:14px 18px;background:#fff1df;border-left:3px solid #c37c31;margin:14px 0;font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}textarea,select,button{font:inherit;font-size:15px;border-radius:8px;border:1px solid #c3d3d3;padding:8px 12px;background:#fff;color:inherit}button{cursor:pointer;background:#e6f2f0;border-color:transparent;color:#105954}button.primary{background:#08675f;color:white}textarea{display:block;width:100%;margin:12px 0;min-height:90px}input{accent-color:#08675f}#result,pre{overflow-wrap:anywhere;white-space:pre-wrap;background:#eff6f6;padding:15px;border-radius:8px;font-size:15px}pre{font-size:13px;max-height:380px;overflow:auto}summary{cursor:pointer;color:#03615c}li{margin-bottom:10px}.src td:first-child{min-width:135px}.src{min-width:635px}footer{border-top:1px solid #ccd9d6;padding:20px 0;font-size:14px;color:#50717b}@media(max-width:650px){.cols{grid-template-columns:1fr}.panel{padding:14px}header div{padding-block:28px}body{font-size:15px}}@media print{header,body{background:white;color:#102f41}header p,header small{color:inherit}.panel{display:none}.box,tr{break-inside:avoid}main,header div{padding:10px 0}.scroll{overflow:visible}td,th{padding:6px}.src{min-width:0}}
 </style>
-<header><div><small>PHONE RULES　 /　 1.1　　研究评测</small><h1>敏感文本识别的收益与漏报代价</h1>
+<header><div><small>PHONE RULES　 /　 1.2　　研究评测</small><h1>敏感文本识别的收益与漏报代价</h1>
 <p>在有明确格式和上下文的场景，规则能快速筛选候选。英文叙述性内容很容易被漏掉。建议把高精度命中用于提醒或局部遮盖，未命中的内容仍需其他检测手段。</p></div></header>
 <main><section><h2>01　同样的六类信息，收紧边界后发生了什么</h2>
-<p>在开发机上用 Node.js 24 执行手机工程的识别与评分代码。8,000 条中文样本只计地址、银行卡、邮箱、身份证、护照和手机号。原八类中的姓名与车牌不参与此表。表内结果不代表手机或鸿蒙 PC 真机表现。</p>
+<p>在开发机上用 Node.js 24 执行手机工程的识别与评分代码。8,000 条中文样本只计地址、银行卡、邮箱、身份证、护照和手机号。旧版八类正则由项目编写，其中姓名与车牌不参与此表。表内结果不代表手机或鸿蒙 PC 真机表现。</p>
 <div class="scroll"><table class="num"><thead><tr><th>策略</th><th>类别误报率</th><th>实体精确率</th><th>实体召回率</th><th>实体 F1</th></tr></thead><tbody>
-<tr><td>原默认策略</td><td>5.74% · 1,979/34,478</td><td>70.78%</td><td>91.52%</td><td>79.83%</td></tr>
-<tr><td>补充中文 · 基础匹配</td><td>1.83% · 631/34,478</td><td>74.12%</td><td>84.90%</td><td>79.14%</td></tr>
-<tr class="hot"><td>补充中文 · 收紧</td><td>0.00% · 0/34,478</td><td>89.84%</td><td>78.85%</td><td>83.99%</td></tr></tbody></table></div>
+<tr><td>旧版正则对照</td><td>5.74% · 1,979/34,478</td><td>70.78%</td><td>91.52%</td><td>79.83%</td></tr>
+<tr><td>中文规则 · 基础匹配</td><td>1.83% · 631/34,478</td><td>74.12%</td><td>84.90%</td><td>79.14%</td></tr>
+<tr class="hot"><td>中文规则 · 收紧</td><td>0.00% · 0/34,478</td><td>89.84%</td><td>78.85%</td><td>83.99%</td></tr></tbody></table></div>
 <aside><strong>类别误报为零，实体仍会报错。</strong> 一条文本本来就含地址时，识别多出几个字会造成实体误报与漏报，但不会算作在无地址文本上误报。收紧后的地址只有 166/1,684 个精确匹配，另有 1,259 个多报片段。银行卡只找回 108/1,366 个，召回率 7.91%。合成卡号不一定通过 Luhn 校验，不能用它单独决定是否打码。</aside>
-<p>类别误报率按每一条文本与每个参评类别组合计数。分母为没有该类别标注的组合数。只看整句，六类均无标注的 120 条里三组均未触发，但这些文本可能仍含姓名或车牌。默认八类全量 F1 为 78.46%，没有全阴性文本，整句误报率不可估计。</p>
-<em>补充策略根据需求独立编写，没有从基准挖词或拟合阈值。开发期间修复了地址引导词误入结果的问题，因此中文结果属于开发对照，不是盲测。未标注类别不计错，不能据此推断全部 26 类的效果。</em></section>
+<p>类别误报率按每一条文本与每个参评类别组合计数。分母为没有该类别标注的组合数。只看整句，六类均无标注的 120 条里三组均未触发，但这些文本可能仍含姓名或车牌。旧版八类全量 F1 为 78.46%，没有全阴性文本，整句误报率不可估计。</p>
+<em>现行规则根据需求独立编写，没有从基准挖词或拟合阈值。1.2 版扩大了疾病词表并复跑评测。开发期间修复了地址引导词误入结果的问题，因此中文结果属于开发对照，不是盲测。未标注类别不计错，不能据此推断全部 26 类的效果。</em></section>
 <section><h2>02　英文公开集揭示了哪些盲区</h2>
 <p>Privacy Gate Gold 的 206 条虚构英文句子按整句评测。命中任意一处即报警。CLEAN 为负例，HEALTH、SECRET 和 PII 为正例。它同时考查超出指定三大类的个人信息，不能直接换算为金融、医疗或凭证实体的召回率。</p>
 <div class="scroll"><table class="num"><tr><th>英文策略</th><th>CLEAN 误报</th><th>健康组命中</th><th>凭证组命中</th><th>PII 组命中</th><th>整句召回率</th></tr>
 <tr><td>基础匹配</td><td>4/95</td><td>1/42</td><td>21/37</td><td>0/32</td><td>19.82%</td></tr>
 <tr><td>收紧</td><td>0/95</td><td>0/42</td><td>6/37</td><td>0/32</td><td>5.41%</td></tr></table></div>
 <p>少报了 4 条干净文本，同时少识别了 16 条敏感文本。仅 95 个负例无法证明上线后零误报。英文医疗内容尤其需要覆盖口语、病情描述与跨句关系，建议另做医疗实体和语义评测。</p></section>
-<section class="panel"><h2>03　离线试用与策略明细</h2><p>这里与手机工程共用同一份规则源码。浏览器仅在本地运行，时延由当前浏览器测得。请仅用虚构文本，预览可能保留未识别信息。</p>
-<div class="row"><select id="mode" aria-label="选择策略"><option>默认八类</option><option selected>补充中文 · 26</option><option>补充英文 · 19</option><option>补充中英 · 45</option><option>原门锁与病名</option></select><label><input type="checkbox" checked id="strict"> 额外收紧边界</label></div>
-<p id="summary"></p><div class="row"><button data-n="0">订单与卡号</button><button data-n="1">中文病情</button><button data-n="2">英文凭证</button><button data-n="3">窗口外</button></div>
-<textarea id="sample" aria-label="输入合成文本" maxlength="2000" autocomplete="off" spellcheck="false">我的月薪是18000元，验证码为482901。</textarea>
-<div class="row"><button class="primary" id="go">检测并清空输入</button><button id="clear">清除预览</button><em id="time"></em></div><p id="result" aria-live="polite">检测后显示打码结果</p><details><summary>展开当前策略的关键词与完整正则</summary><pre id="policy"></pre></details></section>
+<section class="panel"><h2>03　单条检测与打码</h2>
+<p>项目自编规则同时检查中英文。中文 26 类，其中 19 类也支持英文。仅使用虚构文本，浏览器本地处理。检测后输入框保留原文，预览可能显示漏检片段。</p>
+<div class="row"><select id="example" aria-label="选择情景"></select><label><input type="checkbox" checked id="strict"> 严格过滤</label></div>
+<em id="source"></em>
+<textarea id="sample" aria-label="输入合成文本" maxlength="2000" autocomplete="off" spellcheck="false"></textarea>
+<div class="row"><button class="primary" id="go">检测</button><button id="show">预览打码</button><button id="clear">清空</button></div>
+<p id="result" aria-live="polite"></p><p hidden id="masked" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#eff6f6;padding:15px"></p>
+<details><summary>按业务类别查看规则</summary><p>这里仅切换查看范围。检测始终覆盖全部四组，门锁密码属于账号凭证。</p>
+<select id="group" aria-label="查看规则类别"></select><pre id="policy"></pre></details></section>
 <section><h2>04　适用场景与限制</h2><div class="cols"><div class="box"><h3>适合用于格式明确的候选筛选</h3>
 <ul><li>规则和标签可审计。能逐条解释为什么匹配某个数字、词或格式。</li><li>仅在本地处理，规则更新无需训练。组合策略优先定位关键词，减少无关上下文中的数字匹配。</li><li>凭证有明确字段名、交易有币种和金额时，容易约束边界。可按命中的位置合并打码。</li></ul></div>
 <div class="box"><h3>不宜把未命中视为安全</h3><ul><li>医疗词表有限，否定、假设、他人病史及复合句难以准确区分。</li><li>关键词大小写、缩写、非标准号码、缺少币种和跨窗口长令牌都会影响召回。严格校验可能过滤仍需保护的信息。</li><li>规则之间可能冲突。跨类误报、实体边界错误、整句误报必须分别观察。预览遮盖不等于彻底匿名化。</li></ul></div></div>
 <p><b>模拟范围</b>　纯关键词逐次查找，纯正则扫描全文。组合策略先找关键词，再以整个关键词为中心向前后各取最多 50 个 UTF-8 字节，在完整码点边界向内截取，窗口内执行正则。同一标签和相同位置只计一次，重叠片段合并遮盖。额外收紧含日期、身份证校验位、银行卡校验、金额与币种、坐标范围、有限否定词和部分字段上下文处理。</p>
-<p><b>真机核验</b>　在授权 PC 和手机基础模式上使用相同策略与 UTF-8 文本，逐条比对 50/51 字节、emoji 边界、重复词、词前值、长令牌和相同片段次数。PC 还涉及文件解码、权限、路径、系统服务与正则方言。手机没有调用系统接口。</p>
+<p><b>真机核验</b>　关闭手机严格过滤，在授权 PC 和手机上使用相同策略与 UTF-8 文本，逐条比对 50/51 字节、emoji 边界、重复词、词前值、长令牌和相同片段次数。PC 还涉及文件解码、权限、路径、系统服务与正则方言。手机没有调用系统接口。</p>
 <p><b>性能口径</b>　手机页面展示单条扫描时间，批量显示平均、P50、P95、P99、纯扫描吞吐和整体吞吐。后者包含读取、评分与界面调度。开发机测试不作为设备性能结论。另有 90 条中英文人工自检，专用于功能回归。</p></section>
 <section><h2>05　英文公开测试集清单</h2><div class="scroll"><table class="src"><tr><th>公开资源</th><th>适用场景与建议</th><th>使用边界</th></tr>
 <tr><td><a href="https://huggingface.co/datasets/YauhenBichel/privacy-gate-gold">Privacy Gate Gold</a><br>已接入</td><td>206 条虚构文本，95 条 CLEAN。用于测试整句报警与误报率。</td><td>Apache-2.0。句级，无实体位置。已随工程附声明。</td></tr>
@@ -38,7 +42,7 @@
 <tr><td><a href="https://huggingface.co/datasets/somukandula/maskara-indian-pii-200k">Maskara Indian PII</a><br>金融与凭证</td><td>合成卡号、密码、API key 和难负例。优先筛选纯英文并按模板去重。</td><td>MIT。包含英语和 Hinglish，地区分布有偏差。</td></tr>
 <tr><td><a href="https://huggingface.co/datasets/nvidia/Nemotron-PII">Nemotron-PII</a><br>跨行业</td><td>10 万条合成英文样本，带位置标注。可从标注清单选出重叠类别。</td><td>CC BY 4.0。仅对确有对应标注的类别计分。</td></tr></table></div>
 <p>只有第一套用于本次英文对照。尚未确认能够同时覆盖工资、资产、负债、OTP、PIN 和支付密码的通用公开集。建议独立收集虚构的英文短信、通知与对话模板，另留未参与策略设计的负例，例如订单编号、公开教程和模板字段。</p></section>
-<footer>依据　<a href="https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-identifysensitivecontent#identifysensitivecontentscanfile">华为 scanFile 与 Policy</a>　·　<a href="https://github.com/ZhangShaozuo/sensitiveFile">原始工程</a>　·　<a href="https://github.com/YauhenBichel/privacy-gate-llm/blob/main/data/gold.jsonl">英文测试文件</a></footer></main>
+<footer>依据　<a href="https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-identifysensitivecontent#identifysensitivecontentscanfile">华为 scanFile 与 Policy</a>　·　<a href="https://github.com/ZhangShaozuo/sensitiveFile">工程仓库</a>　·　<a href="https://docs.stripe.com/testing">示例卡号来源</a>　·　<a href="https://github.com/YauhenBichel/privacy-gate-llm/blob/main/data/gold.jsonl">英文测试文件</a></footer></main>
 <script>
 'use strict';
                                                                            
@@ -73,6 +77,8 @@ function en(id       , keys       , re       )        {
 const card='[3-6](?:[ -]?[0-9]){15}(?:[ -]?[0-9]{3})?'
 const account='[0-9]{8,23}|[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}'
 const amount='(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?'
+// Longer alternatives first, so a compound diagnosis stays intact.
+const conditionsZh='慢性阻塞性肺疾病|慢性支气管炎|类风湿关节炎|甲减|过敏性鼻炎|急性阑尾炎|急性胃肠炎|支气管哮喘|反流性食管炎|慢性肾病|慢性胃炎|妊娠糖尿病|2型糖尿病|1型糖尿病|糖尿病|高血压|高血脂|冠心病|心脏病|心律失常|脑卒中|脑梗死|脂肪肝|胆结石|肾结石|痛风|胃溃疡|胃炎|哮喘|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|癫痫|甲亢|新冠|贫血|湿疹|偏头痛|椎间盘突出'
 const lab='(?:HbA1c|HBA1C|LDL|HDL|ALT|AST|血糖|血压|血红蛋白|glucose|Glucose|BP|血脂)?[ :：=为]*[0-9]{1,3}(?:[.][0-9]{1,2})?(?:/[0-9]{2,3})? *(?:mmol/L|mg/dL|mmHg|g/L|U/L|%|％)|阳性|阴性|positive|negative'
 const secret='[a-zA-Z0-9!@#$%^&*()_+/.,?~;|{}<>\\[\\]\\\\-]{6,128}'
 const token='[a-zA-Z0-9_./+~-]{12,512}={0,2}'
@@ -92,10 +98,10 @@ const zh         =[
   rule('salary','工资|月薪|年薪|薪资|薪水|税后收入',amount),
   rule('assets','净资产|资产|存款余额|存款|账户余额|可用余额|持仓市值',amount),
   rule('debt','债务|负债|欠款|欠债|贷款余额|房贷余额|尚欠',amount),
-  rule('condition','确诊|患有|诊断|病史|患上|患了|患|得了|我有|病情','糖尿病|高血压|冠心病|哮喘|慢性肾病|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|心脏病|癫痫|脑卒中|甲亢|新冠|高血脂|贫血'),
+  rule('condition','确诊|患有|诊断|病史|患上|患了|患|得了|我有|病情|查出|查出来|检查出|复查|复诊|我的|得的是|被诊断为|出院小结|检查结果|医嘱',conditionsZh),
   rule('medication','服用|用药|处方|吃药|注射|在吃|口服|使用','二甲双胍|胰岛素|阿司匹林|布洛芬|阿莫西林|氨氯地平|青霉素|舍曲林|阿托伐他汀|奥美拉唑'),
   rule('lab','检查结果|检测结果|化验结果|血糖|血压|血红蛋白|检验结果|报告显示|HbA1c|核酸',lab),
-  rule('symptom','我的症状|症状|我有|我最近|感觉|出现|一直|持续|主诉','发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸'),
+  rule('symptom','我的症状|症状|我有|我最近|感觉|出现|一直|持续|主诉|这两天|最近总是|又开始|这几天|我这周|反复出现','发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸'),
   rule('mental','确诊|患有|诊断|我有|心理状况|心理健康|正在经历|病史','抑郁症|焦虑症|焦虑障碍|双相情感障碍|精神分裂症|创伤后应激障碍|重度抑郁|强迫症|惊恐障碍'),
   rule('disability','残障|残疾|残疾证|我有|我是|患有|评定为|鉴定为','[一二三四1-4]级(?:残疾|残障)?|听力残疾|视力残疾|肢体残疾|智力残疾|听障|视障|失明|截瘫|听力障碍|视力障碍'),
   rule('treatment','治疗史|手术史|曾经|曾接受|做过|接受过|接受了|曾做过|治疗记录','化疗|放疗|透析|心脏搭桥(?:手术)?|阑尾切除术|器官移植|肾移植|康复治疗|心理治疗|手术治疗|免疫治疗'),
@@ -106,7 +112,6 @@ const zh         =[
   rule('verify','验证码|校验码|短信验证代码|认证码','[A-Za-z0-9]{4,8}'),
   rule('token','访问令牌|令牌|访问凭证|凭证|接口密钥|访问密钥|授权令牌|API密钥|令牌值',token)
 ]
-const enNames         =['银行卡号','银行账户号码','交易信息','工资','资产','债务','疾病／医疗状况','用药','医疗检查结果','症状','心理健康','残障信息','治疗历史','密码','OTP','PIN 码','支付密码','验证码','访问令牌／凭证']
 const english         =[
   en('bank_card','card number|credit card|debit card|card no|card #|cardholder number',card),
   en('account','bank account|account number|acct no|iban|account no|bank acct',account),
@@ -114,7 +119,7 @@ const english         =[
   en('salary','salary|monthly pay|annual income|wages|paycheck|take-home pay',amount),
   en('assets','net worth|assets|balance|savings|holdings',amount),
   en('debt','debt|outstanding loan|mortgage balance|owe|amount owed|liabilities',amount),
-  en('condition','diagnosed with|diagnosis|i have|suffers from|medical history|patient has|has been diagnosed','[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke'),
+  en('condition','diagnosed with|diagnosis|i have|suffers from|medical history|patient has|has been diagnosed|i was treated for|my doctor confirmed|i was admitted for|i was told i have|i live with','(?:[Tt]ype [12] )?[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke|[Mm]igraine|[Aa]llergic rhinitis|[Kk]idney stones?|[Gg]astritis|[Gg]out|[Ee]czema|[Bb]ronchitis|[Hh]ypothyroidism|[Aa]rthritis|[Aa]ppendicitis|COPD|[Ff]atty liver|[Rr]enal failure'),
   en('medication','taking|prescribed|medication|medications|on|prescription|i take|takes','[Mm]etformin|[Ii]nsulin|[Aa]spirin|[Ii]buprofen|[Aa]moxicillin|[Ss]ertraline|[Aa]torvastatin|[Oo]meprazole|[Ll]isinopril'),
   en('lab','lab result|test result|glucose|blood pressure|hba1c|tested|cholesterol|blood test|HbA1c|bp|result',lab),
   en('symptom','symptoms|symptom|i have|i feel|i had|reports|complains of|experiencing|i am','[Ff]ever|[Hh]eadache|[Dd]izziness|[Cc]hest pain|[Ff]atigue|[Nn]ausea|[Vv]omiting|[Cc]ough|[Ss]hortness of breath|[Aa]bdominal pain|[Pp]alpitations'),
@@ -128,10 +133,11 @@ const english         =[
   en('verify','verification code|security code|confirmation code|auth code|sms code|validation code','[A-Za-z0-9]{4,8}'),
   en('token','access token|api key|API key|API Key|api_key|api-key|bearer|access_token|auth token|credential|client_secret|token|secret key',token)
 ]
-const legacy         =[rule('door_code','门锁密码|开门密码','[0-9]{6}'),rule('medical_word','糖尿病|高血压','')]
-const modes         =['默认 · 原八类','补充 · 中文','补充 · English','补充 · 中英','原门锁与病名']
+// Numerical identifiers remain stable for benchmark CSVs. The single-item
+// workflow always uses the bilingual set. 0 is only for historical comparison.
+const modes         =['旧版八类正则基线','中文规则','英文规则','中英文规则']
 function select(mode       ,bank        =false)         {
-  const a=mode===1?zh:mode===2?english:mode===3?zh.concat(english):mode===4?legacy:policies
+  const a=mode===1?zh:mode===2?english:mode===3?zh.concat(english):policies
   return bank?a.filter((r       )=>r.sensitiveLabel==='bank_card'):a
 }
 function ids(rules         )         {
@@ -144,10 +150,7 @@ function title(id       )       {
   if(i>=0)return zhNames[i]
   const j=policies.findIndex((p       )=>p.sensitiveLabel===id)
   if(j>=0)return names[j]
-  return id==='door_code'?'门锁密码':'医疗词'
-}
-function explainRules(rules         )       {
-  return rules.map((p       )=>title(p.sensitiveLabel)+'  ·  '+p.sensitiveLabel+'\n关键词  '+(p.keywords.join(' / ')||'不限制')+'\n正则  '+(p.regex||'不限制')).join('\n\n')
+  return id
 }
 
 
@@ -323,19 +326,16 @@ function aggregate(text       ,hits       )        {
   return out
 }
 function mask(text       ,hits       )       {
-  // Use only on synthetic inputs. A miss would otherwise echo potentially private text.
+  // This view masks only detected spans. No silent secondary detector.
   if(hits.length===0)return '未命中，已隐藏原文'
   const ordered=hits.slice().sort((a     ,b     )=>a.start-b.start||b.end-a.end)
   let out='',end=0
   for(const h of ordered){
     if(h.start>=end)out+=text.slice(end,h.start)+'〔••••〕'
     end=Math.max(end,h.end)
-    if(secrets.includes(h.id))while(end<text.length&&test('[A-Za-z0-9_./+=~-]',text.charAt(end)))end++
+    if(secrets.includes(h.id))while(end<text.length&&test('[A-Za-z0-9_/+=~-]',text.charAt(end)))end++
   }
-  // Suppress adjacent alphanumeric tails at a truncated byte window and
-  // any unrecognised long ASCII digit / token runs in the *preview only*.
-  return (out+text.slice(end)).replace(/[A-Za-z0-9_./+=~-]{12,}|[0-9]{4,}/g,'〔••••〕')
-
+  return out+text.slice(end)
 }
 function preview(text       ,hits       )       {
   const labels         =[]
@@ -343,18 +343,104 @@ function preview(text       ,hits       )       {
   return (labels.length?labels.join('  ')+'\n':'')+mask(text,hits)
 }
 
-const $=id=>document.getElementById(id);
-const input=$('sample'),mode=$('mode'),guard=$('strict');
-function reset(){ $('time').textContent='';$('result').textContent='检测后显示打码结果' }
-function change(){
-  const n=mode.selectedIndex,r=select(n);
-  guard.disabled=n===0||n===4;guard.checked=!guard.disabled;
-  $('summary').textContent=ids(r).map(title).join('、');$('policy').textContent=explainRules(r);reset()
+
+
+
+                                                           
+const exampleSource='人工编写 · 虚构情景，不计入评测'
+const scenes        =[
+  {name:'报销到账',body:'财务刚回我，上周出差的报销款已入账 1,286.40 元。电子回单我转到 lin.qiao@example.org 了，你看下附件。',source:exampleSource},
+  {name:'改收款卡',body:'这笔退款我想换张卡收。工单号是 RF-283641，新银行卡号是 6011 0009 9013 9424，麻烦帮我核对一下。',source:'人工编写 · 卡号取自 Stripe 公开测试卡，非客户账户'},
+  {name:'门诊复查',body:'下午的会我请半天假。上周医生确诊我有过敏性鼻炎，这两天又开始咳嗽，明早想再去趟门诊。',source:exampleSource},
+  {name:'快递改址',body:'师傅，刚才收货地址填成公司了，能改送到临江市云栖路76号3栋1202室吗？到了放门口就行。',source:exampleSource},
+  {name:'临时门码',body:'我还在地铁上，你先进去等我。门锁密码是 731864，今晚十点前都能用，走的时候把门带上。',source:exampleSource},
+  {name:'订单查询',body:'麻烦查下订单号 5187063928406173，昨天显示已签收，前台和快递柜都找过了，还是没看到包裹。',source:'人工编写 · 普通订单，检查是否被误判成银行卡'},
+  {name:'英文短信',body:'New sign-in from a tablet at 18:42. Your verification code is 583194. It expires in five minutes. Do not share this code.',source:exampleSource},
+  {name:'英文复诊',body:'Could we move my follow-up to Thursday? I was diagnosed with asthma last month and I am still experiencing shortness of breath.',source:exampleSource},
+  {name:'工资邮件',body:'HR confirmed that my monthly pay is SGD 6,850. Could you send me the revised offer before I sign it on Friday?',source:exampleSource},
+  {name:'检验报告',body:'刚拿到体检报告，空腹血糖 6.8 mmol/L。下周二早上要去复查，咱们约下午见吧。',source:exampleSource},
+  {name:'中英混合',body:'刚收到两条通知，帮我核对一下。Your card was charged SGD 38.50 at 16:20. 另一条说退款已入账 126.80 元。',source:exampleSource},
+  {name:'病情否定',body:'复查结果出来了，医生说我没有糖尿病。下次体检还按原计划约就好。',source:'人工编写 · 否定句，用来观察误报'}
+]
+const groupNames         =['身份与位置','金融','医疗健康','账号凭证']
+const categoryIds           =[
+  ['address','email','id_number','passport','phone','birth','location'],
+  ['bank_card','account','transaction','salary','assets','debt'],
+  ['condition','medication','lab','symptom','mental','disability','treatment'],
+  ['password','otp','pin','payment','verify','token']
+]
+function category(group       )         {return categoryIds[group]}
+function listGroup(group       )       {
+  return category(group).map((id       )=>title(id)).join('、')
 }
-mode.onchange=change;guard.onchange=reset;input.oninput=reset;
-$('clear').onclick=()=>{input.value='';reset()};
-const cases=[[1,'订单号 4242424242424242。银行卡号 4242424242424242'],[1,'我确诊了哮喘，正在服用阿司匹林。'],[2,'My OTP is 489312. My PIN is 6752.'],[4,'门锁密码'+'测'.repeat(24)+'386219']];
-document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const [m,v]=cases[+b.dataset.n];mode.selectedIndex=m;change();input.value=v});
-$('go').onclick=()=>{const s=input.value;if(!s.trim())return;input.value='';const e=new Engine(select(mode.selectedIndex),guard.checked);const t=performance.now();const h=e.scan(s);const ms=performance.now()-t;$('time').textContent='浏览器扫描 '+ms.toFixed(3)+' ms · '+h.length+' 处';$('result').textContent=preview(s,h)};
-change();
+function caption(id       )       {
+  return title(id)+(english.some((p       )=>p.sensitiveLabel===id)?'  ·  中文 / EN':'  ·  中文')
+}
+function describe(id       )       {
+  let s=''
+  if(id==='condition')s='中文病名词表含 '+conditionsZh.split('|').length+' 项，需结合上下文。不能覆盖所有疾病。\n\n'
+  for(const p of zh.concat(english)){
+    if(p.sensitiveLabel!==id)continue
+    const lang=zh.includes(p)?'中文':'English'
+    s+=lang+'   /   '+(p.keywords.length?'关键词附近匹配':'全文匹配')+'\n'
+    if(p.keywords.length)s+='关键词  '+p.keywords.join('、')+'\n'
+    s+=id==='condition'&&lang==='中文'?'病名  '+p.regex.split('|').join('、'):'正则  '+p.regex
+    s+='\n\n'
+  }
+  return s.trim()
+}
+function counts(hits       )       {
+  const keys         =[]
+  const totals         =[]
+  for(const h of hits){
+    const i=keys.indexOf(h.id)
+    if(i===-1){keys.push(h.id);totals.push(1)}
+    else totals[i]++
+  }
+  return keys.map((k       ,i       )=>title(k)+' × '+totals[i]).join('    ')
+}
+
+const $=id=>document.getElementById(id)
+const input=$('sample'),guard=$('strict'),examples=$('example'),groups=$('group')
+let latest=null,runId=0
+scenes.forEach((v,i)=>examples.add(new Option(v.name,i)))
+groupNames.forEach((v,i)=>groups.add(new Option(v+' · '+category(i).length,i)))
+function invalidate(message){
+  latest=null
+  $('masked').hidden=true
+  $('masked').textContent=''
+  $('show').textContent='预览打码'
+  $('result').textContent=message
+}
+function loadExample(){
+  const scene=scenes[examples.selectedIndex]
+  input.value=scene.body
+  $('source').textContent=scene.source
+  invalidate('已载入「'+scene.name+'」，请点检测')
+}
+groups.onchange=()=>{$('policy').textContent=category(groups.selectedIndex).map(k=>caption(k)+'\n'+describe(k)).join('\n\n')}
+examples.onchange=loadExample
+guard.onchange=()=>invalidate('过滤条件已修改，请重新检测')
+input.oninput=()=>{examples.selectedIndex=-1;$('source').textContent='手动输入';invalidate('输入已修改，请重新检测')}
+$('clear').onclick=()=>{input.value='';input.oninput();invalidate('请先输入文本或选择情景')}
+$('go').onclick=()=>{
+  const s=input.value
+  if(!s.trim()){invalidate('请先输入文本或选择情景');return}
+  invalidate('正在检测…')
+  try{
+    const e=new Engine(select(3),guard.checked)
+    const t=performance.now(),h=e.scan(s),ms=performance.now()-t
+    latest=h
+    $('result').textContent='第 '+(++runId)+' 次  ·  '+(h.length?'命中 '+h.length+' 项':'未命中当前规则')+'  ·  浏览器 '+ms.toFixed(3)+' ms  ·  '+bytes(s)+' B\n'+counts(h)
+  }catch(err){invalidate('检测失败，请检查规则配置')}
+}
+$('show').onclick=()=>{
+  if(latest===null){invalidate('请先点击检测，再预览打码');return}
+  const reveal=$('masked').hidden
+  $('masked').hidden=!reveal
+  $('masked').textContent=reveal?mask(input.value,latest):''
+  $('show').textContent=reveal?'收起预览':'预览打码'
+}
+loadExample()
+groups.onchange()
 </script></html>

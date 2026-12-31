@@ -1,12 +1,14 @@
 # HarmonyOS 敏感文件识别测试
 
-## PhoneRules 1.1 手机端
+## PhoneRules 1.2 手机端
 
 [工程与构建说明](PhoneRules/README.md) · [离线评测报告与交互演示](PhoneRules/validation/SensitiveText-Report.html) · [策略清单](PhoneRules/validation/policies.json) · [Node.js 测试结果](PhoneRules/validation/node-results.txt)
 
-手机端保留原八类规则，新增中文 26 条、英文 19 条补充策略。组合匹配先定位关键词，再在前后各 50 个 UTF-8 字节的窗口内匹配正则。支持额外边界过滤、打码预览、时延分位数、吞吐量及分类和整句误报率。离线报告下载后用浏览器打开。
+手机端单条检测同时执行中文与英文规则，「检测」保留原文，点击「预览打码」另看遮盖后的副本。12 个手写虚构情景与数据集原文分别标明来源。
 
-**版本提示**　`device/PhoneRules-unsigned.hap` 是旧版。1.1 提供源码，尚未用 HarmonyOS SDK 编译或在真机验证。请在 DevEco Studio 打开 `PhoneRules` 目录，配置签名并构建。PC 端 SystemScan 保持原样。
+规则全部由项目编写，按身份与位置、金融、医疗健康和账号凭证展示。中文覆盖 26 类，其中 19 类也有英文规则。旧版八类正则只保留在批量评测作对照。组合匹配先定位关键词，再在前后各 50 个 UTF-8 字节的窗口内匹配正则。支持额外边界过滤、打码预览、时延分位数、吞吐量及分类和整句误报率。离线报告下载后用浏览器打开。
+
+**版本提示**　`device/PhoneRules-unsigned.hap` 是旧版。1.2 提供源码，尚未用 HarmonyOS SDK 编译或在真机验证。请在 DevEco Studio 打开 `PhoneRules` 目录，配置签名并构建。PC 端 SystemScan 保持原样。
 
 使用 Node.js 24 在仓库根目录执行以下检查。新版 CSV 使用独立的列定义，请勿套用旧版 `tools/report.py`。
 
@@ -45,7 +47,7 @@ hvigorw assembleHap --mode module -p module=entry@default -p product=default -p 
 3. 选“门锁”点“补充规则”。对比“门锁 · 超出窗口”。系统文档规定组合策略只在关键词前后各 50 字节内搜索正则。手机端做近似字节窗口对照，不能保证边界行为与系统一致。选“医疗”点“补充规则”，否定句也会匹配病名。两组手动规则不参与原数据集评分。
 4. 在批量区先运行快速 40 条（两组各前 20 条），再运行全部 8000 条。保留前台并避免熄屏。分别跑正式、聊天或全量均可，结果不会跨任务累加。为避免每条接口失败都被当作漏报，遇到异常即停。停止或失败后只评价已完成的条目，进度显示分母。
 5. 点“导出逐条 CSV”选择保存位置。默认不导出明文、账号、文件路径或手动输入。新一轮会覆盖上轮内存结果。每条记录包含样本 ID、分组、引擎、各类别 TP/FP/FN 和单条耗时。单条耗时包含引擎调用，系统版还包含写入、关闭、路径拼接和删除临时文件，不包含评分、界面刷新和首次初始化。P95 取升序第 ceil(0.95 × n) 项。
-6. 在压缩包解压后的顶层目录运行下列命令。Python 脚本仅使用标准库，按组统计并列出与离线结果不同的银行卡判断。Node.js 22.18 或更高版本可复现本地正则结果。系统版和原离线基准的规则分别位于 SystemScan/entry/src/main/ets/pages/Bench.ts 和 reference/Bench.ts。PhoneRules 1.1 的规则位于 PhoneRules/entry/src/main/ets/pages/Rules.ts。
+6. 在压缩包解压后的顶层目录运行下列命令。Python 脚本仅使用标准库，按组统计并列出与离线结果不同的银行卡判断。Node.js 22.18 或更高版本可复现本地正则结果。系统版和原离线基准的规则分别位于 SystemScan/entry/src/main/ets/pages/Bench.ts 和 reference/Bench.ts。PhoneRules 1.2 的规则位于 PhoneRules/entry/src/main/ets/pages/Rules.ts。
 
 ```powershell
 python .\tools\report.py "D:\reports\device.csv"

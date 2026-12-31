@@ -17,7 +17,10 @@ try{
     writeFileSync(join(dir,f+'.ts'),s)
   }
   const mod=name=>import(pathToFileURL(join(dir,name+'.ts')))
-  const {select,ids,zh,english,policies,modes,legacy}=await mod('Rules')
+  const {select,ids,zh,english,policies,modes}=await mod('Rules')
+  // Deliberately small fixtures for keyword-only and byte-window tests.
+  const legacy=[{sensitiveLabel:'door_code',keywords:['门锁密码','开门密码'],regex:'[0-9]{6}'},
+                {sensitiveLabel:'medical_word',keywords:['糖尿病','高血压'],regex:''}]
   const {Engine,bytes,mask,preview,aggregate}=await mod('Engine')
   const {Summary,pct,quantile}=await mod('Bench')
   assert.equal(zh.length,26);assert.equal(english.length,19)
