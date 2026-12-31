@@ -1,6 +1,23 @@
 # HarmonyOS 敏感文件识别测试
 
-两份工程各自可独立打开。两个调试 HAP 均未签名，在 HarmonyOS 6.0.1 SDK（API 21，6.0.1.112）上完成编译与打包检查。构建环境没有连接设备。尚未实测安装、系统接口、界面、文件访问和时延。离线结果来自 Node.js 24。构建使用 csukuangfj 托管的 Linux Command Line Tools 6.0.1.251 副本，下载包已核对镜像 SHA-256，未独立验证华为发布签名。正式使用时建议在本机官方 DevEco Studio 重编译。
+## PhoneRules 1.1 手机端
+
+[工程与构建说明](PhoneRules/README.md) · [离线评测报告与交互演示](PhoneRules/validation/SensitiveText-Report.html) · [策略清单](PhoneRules/validation/policies.json) · [Node.js 测试结果](PhoneRules/validation/node-results.txt)
+
+手机端保留原八类规则，新增中文 26 条、英文 19 条补充策略。组合匹配先定位关键词，再在前后各 50 个 UTF-8 字节的窗口内匹配正则。支持额外边界过滤、打码预览、时延分位数、吞吐量及分类和整句误报率。离线报告下载后用浏览器打开。
+
+**版本提示**　`device/PhoneRules-unsigned.hap` 是旧版。1.1 提供源码，尚未用 HarmonyOS SDK 编译或在真机验证。请在 DevEco Studio 打开 `PhoneRules` 目录，配置签名并构建。PC 端 SystemScan 保持原样。
+
+使用 Node.js 24 在仓库根目录执行以下检查。新版 CSV 使用独立的列定义，请勿套用旧版 `tools/report.py`。
+
+```sh
+node PhoneRules/validation/check.mjs --full
+node PhoneRules/validation/ui-state.mjs
+```
+
+## 原有构建产物
+
+两份工程各自可独立打开。device 目录中的两个调试 HAP 均未签名，在 HarmonyOS 6.0.1 SDK（API 21，6.0.1.112）上完成编译与打包检查。构建环境没有连接设备。尚未实测安装、系统接口、界面、文件访问和时延。离线结果来自 Node.js 24。构建使用 csukuangfj 托管的 Linux Command Line Tools 6.0.1.251 副本，下载包已核对镜像 SHA-256，未独立验证华为发布签名。正式使用时建议在本机官方 DevEco Studio 重编译。
 
 ## 先选工程
 
@@ -21,14 +38,14 @@ ohpm install
 hvigorw assembleHap --mode module -p module=entry@default -p product=default -p buildMode=debug --no-daemon
 ```
 
-## 从一个可观察的例子开始
+## SystemScan 和旧版 PhoneRules 的操作示例
 
 1. 启动后打开“仅银行卡”，选“卡号”，点“数据集规则”。查看命中片段和次数。切到“订单”再点一次。两项使用同样的虚拟 16 位数字，纯格式规则可能对两句都报警。
 2. 选“身份证内的数字”再次检测。观察原始候选和应用追加的数字边界判断。关闭“仅银行卡”可以看到八类规则同时运行的情况。“查看规则”可展开实际策略。
 3. 选“门锁”点“补充规则”。对比“门锁 · 超出窗口”。系统文档规定组合策略只在关键词前后各 50 字节内搜索正则。手机端做近似字节窗口对照，不能保证边界行为与系统一致。选“医疗”点“补充规则”，否定句也会匹配病名。两组手动规则不参与原数据集评分。
 4. 在批量区先运行快速 40 条（两组各前 20 条），再运行全部 8000 条。保留前台并避免熄屏。分别跑正式、聊天或全量均可，结果不会跨任务累加。为避免每条接口失败都被当作漏报，遇到异常即停。停止或失败后只评价已完成的条目，进度显示分母。
 5. 点“导出逐条 CSV”选择保存位置。默认不导出明文、账号、文件路径或手动输入。新一轮会覆盖上轮内存结果。每条记录包含样本 ID、分组、引擎、各类别 TP/FP/FN 和单条耗时。单条耗时包含引擎调用，系统版还包含写入、关闭、路径拼接和删除临时文件，不包含评分、界面刷新和首次初始化。P95 取升序第 ceil(0.95 × n) 项。
-6. 在压缩包解压后的顶层目录运行下列命令。Python 脚本仅使用标准库，按组统计并列出与离线结果不同的银行卡判断。Node.js 22.18 或更高版本可复现本地正则结果。修改规则后须同步更新两个工程的 entry/src/main/ets/pages/Bench.ts 和 reference/Bench.ts。
+6. 在压缩包解压后的顶层目录运行下列命令。Python 脚本仅使用标准库，按组统计并列出与离线结果不同的银行卡判断。Node.js 22.18 或更高版本可复现本地正则结果。系统版和原离线基准的规则分别位于 SystemScan/entry/src/main/ets/pages/Bench.ts 和 reference/Bench.ts。PhoneRules 1.1 的规则位于 PhoneRules/entry/src/main/ets/pages/Rules.ts。
 
 ```powershell
 python .\tools\report.py "D:\reports\device.csv"
@@ -50,7 +67,7 @@ python .\tools\report.py
 
 系统版将每条样本的 text 单独写为 UTF-8 TXT，将标准 EL2 应用缓存目录映射到当前用户和应用的物理路径，扫描完成后在 finally 中删除。系统服务能否读该目录取决于目标镜像，仍需真机确认。若单独扫描有权访问的外部测试 TXT 能成功而缓存文件报 19110003，则需将批量临时文件改到该设备明确允许的目录。外部文件测试只读，不参与评分。请只用合成内容，异常退出可能留下临时文件。不会读取邮件、短信、通讯录。
 
-## 评分与限制
+## 原八类基准的评分与限制
 
 使用 [wan9yu/pii-bench-zh](https://huggingface.co/datasets/wan9yu/pii-bench-zh) 的两个完整 JSONL，版本 c350b94897af668517ff5de237d89f2ce2eaa6f0。作者标注为 100% 合成、仅限研究评估，Apache-2.0。原说明和许可证在 reference/data 下。Hugging Face 将两份文件合为 train，本次未训练，作为全量评测语料使用。姓名、手机、身份证、地址、邮箱、银行卡、护照、车牌共 23206 个实体。无专门的密码、验证码、诊断标签，所有文本均含标注，不能估算无敏感信息时的总体误报率。
 

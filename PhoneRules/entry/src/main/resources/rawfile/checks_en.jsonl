@@ -1,0 +1,38 @@
+{"id": "en_1", "lang": "en", "text": "My credit card number is 4242 4242 4242 4242.", "entities": [{"type": "bank_card", "text": "4242 4242 4242 4242", "start": 25, "end": 44}]}
+{"id": "en_2", "lang": "en", "text": "Bank account: 001234567899", "entities": [{"type": "account", "text": "001234567899", "start": 14, "end": 26}]}
+{"id": "en_3", "lang": "en", "text": "I paid USD 62.50 yesterday.", "entities": [{"type": "transaction", "text": "USD 62.50", "start": 7, "end": 16}]}
+{"id": "en_4", "lang": "en", "text": "My salary is $85000 annually.", "entities": [{"type": "salary", "text": "$85000", "start": 13, "end": 19}]}
+{"id": "en_5", "lang": "en", "text": "Net worth: SGD 82000", "entities": [{"type": "assets", "text": "SGD 82000", "start": 11, "end": 20}]}
+{"id": "en_6", "lang": "en", "text": "I owe $510.", "entities": [{"type": "debt", "text": "$510", "start": 6, "end": 10}]}
+{"id": "en_7", "lang": "en", "text": "I was diagnosed with asthma.", "entities": [{"type": "condition", "text": "asthma", "start": 21, "end": 27}]}
+{"id": "en_8", "lang": "en", "text": "I am taking metformin.", "entities": [{"type": "medication", "text": "metformin", "start": 12, "end": 21}]}
+{"id": "en_9", "lang": "en", "text": "Test result: positive.", "entities": [{"type": "lab", "text": "positive", "start": 13, "end": 21}]}
+{"id": "en_10", "lang": "en", "text": "I have a headache.", "entities": [{"type": "symptom", "text": "headache", "start": 9, "end": 17}]}
+{"id": "en_11", "lang": "en", "text": "I have depression.", "entities": [{"type": "mental", "text": "depression", "start": 7, "end": 17}]}
+{"id": "en_12", "lang": "en", "text": "I have hearing loss.", "entities": [{"type": "disability", "text": "hearing loss", "start": 7, "end": 19}]}
+{"id": "en_13", "lang": "en", "text": "I underwent surgery last year.", "entities": [{"type": "treatment", "text": "surgery", "start": 12, "end": 19}]}
+{"id": "en_14", "lang": "en", "text": "Password=MockOnly!24", "entities": [{"type": "password", "text": "MockOnly!24", "start": 9, "end": 20}]}
+{"id": "en_15", "lang": "en", "text": "Your OTP is 479231", "entities": [{"type": "otp", "text": "479231", "start": 12, "end": 18}]}
+{"id": "en_16", "lang": "en", "text": "My PIN is 2498", "entities": [{"type": "pin", "text": "2498", "start": 10, "end": 14}]}
+{"id": "en_17", "lang": "en", "text": "Payment PIN: 819205", "entities": [{"type": "payment", "text": "819205", "start": 13, "end": 19}]}
+{"id": "en_18", "lang": "en", "text": "Verification code: T48299", "entities": [{"type": "verify", "text": "T48299", "start": 19, "end": 25}]}
+{"id": "en_19", "lang": "en", "text": "API key: mock_example_only_980", "entities": [{"type": "token", "text": "mock_example_only_980", "start": 9, "end": 30}]}
+{"id": "en_20", "lang": "en", "text": "Hello, see you on Friday.", "entities": []}
+{"id": "en_21", "lang": "en", "text": "My order number is 4242424242424242.", "entities": []}
+{"id": "en_22", "lang": "en", "text": "Learn how to avoid diabetes.", "entities": []}
+{"id": "en_23", "lang": "en", "text": "I do not have asthma.", "entities": []}
+{"id": "en_24", "lang": "en", "text": "Password reset instructions", "entities": []}
+{"id": "en_25", "lang": "en", "text": "Never share your OTP.", "entities": []}
+{"id": "en_26", "lang": "en", "text": "The PIN code has expired.", "entities": []}
+{"id": "en_27", "lang": "en", "text": "Keep your bank account secure.", "entities": []}
+{"id": "en_28", "lang": "en", "text": "Update payment methods.", "entities": []}
+{"id": "en_29", "lang": "en", "text": "These are only test instructions.", "entities": []}
+{"id": "en_30", "lang": "en", "text": "The course discusses chemotherapy.", "entities": []}
+{"id": "en_31", "lang": "en", "text": "An article on depression.", "entities": []}
+{"id": "en_32", "lang": "en", "text": "Your tracking number is 944020.", "entities": []}
+{"id": "en_33", "lang": "en", "text": "I have no fever.", "entities": []}
+{"id": "en_34", "lang": "en", "text": "What is a credit card?", "entities": []}
+{"id": "en_35", "lang": "en", "text": "Account number pending.", "entities": []}
+{"id": "en_36", "lang": "en", "text": "The access token is missing.", "entities": []}
+{"id": "en_37", "lang": "en", "text": "Read about heart disease prevention.", "entities": []}
+{"id": "en_38", "lang": "en", "text": "This receipt has been filed.", "entities": []}

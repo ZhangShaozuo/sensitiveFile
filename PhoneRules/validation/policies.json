@@ -1,0 +1,961 @@
+{
+  "baseline": [
+    {
+      "sensitiveLabel": "bank_card",
+      "keywords": [],
+      "regex": "[3-6][0-9]{15}([0-9]{3})?"
+    },
+    {
+      "sensitiveLabel": "phone",
+      "keywords": [],
+      "regex": "1[3-9][0-9][ -]?[0-9]{4}[ -]?[0-9]{4}"
+    },
+    {
+      "sensitiveLabel": "id_number",
+      "keywords": [],
+      "regex": "[1-9][0-9]{5}(18|19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]"
+    },
+    {
+      "sensitiveLabel": "email",
+      "keywords": [],
+      "regex": "[A-Za-z0-9_+.-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}"
+    },
+    {
+      "sensitiveLabel": "passport",
+      "keywords": [],
+      "regex": "[EG][0-9]{8}"
+    },
+    {
+      "sensitiveLabel": "license_plate",
+      "keywords": [],
+      "regex": "[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼][A-Z][A-Z0-9]{5,6}"
+    },
+    {
+      "sensitiveLabel": "person",
+      "keywords": [],
+      "regex": "[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹喻柏水窦章云苏潘葛范彭郎鲁韦昌马苗方任袁柳鲍史唐费薛雷贺倪汤罗郝安常傅齐康伍余顾孟黄胡林高徐郭梁宋邓杜丁董萧程刘曾蔡田冉钟汪石廖贾夏白段崔姚叶黎江邱熊尹肖毛龙万谭][一-龥]{1,2}"
+    },
+    {
+      "sensitiveLabel": "address",
+      "keywords": [],
+      "regex": "(([一-龥]{2,3}(省|市|自治区))[一-龥]{2,4}市[一-龥]{1,6}(区|县)|[一-龥]{2,4})[一-龥]{1,7}(街|路|巷|道)[0-9]{1,5}号([0-9]{1,3}栋[0-9]{1,5}室)?"
+    }
+  ],
+  "zh": [
+    {
+      "sensitiveLabel": "address",
+      "keywords": [
+        "地址",
+        "住址",
+        "住在",
+        "寄到",
+        "送到",
+        "居住地",
+        "收件地"
+      ],
+      "regex": "[一-龥]{2,32}(?:街道|路|街|巷|大道)[0-9]{1,5}号(?:[0-9]{1,4}[栋楼座])?(?:[0-9]{1,5}室)?"
+    },
+    {
+      "sensitiveLabel": "bank_card",
+      "keywords": [
+        "银行卡",
+        "信用卡",
+        "储蓄卡",
+        "借记卡",
+        "卡号"
+      ],
+      "regex": "[3-6](?:[ -]?[0-9]){15}(?:[ -]?[0-9]{3})?"
+    },
+    {
+      "sensitiveLabel": "email",
+      "keywords": [],
+      "regex": "[A-Za-z0-9_+%-]+(?:[.][A-Za-z0-9_+%-]+)*@[A-Za-z0-9-]+(?:[.][A-Za-z0-9-]+)*[.][A-Za-z]{2,24}"
+    },
+    {
+      "sensitiveLabel": "id_number",
+      "keywords": [],
+      "regex": "[1-9][0-9]{5}(?:18|19|20)[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]"
+    },
+    {
+      "sensitiveLabel": "passport",
+      "keywords": [
+        "护照",
+        "旅行证件"
+      ],
+      "regex": "[EeGg][0-9]{8}|[Ee][A-Za-z][0-9]{7}"
+    },
+    {
+      "sensitiveLabel": "phone",
+      "keywords": [],
+      "regex": "1[3-9][0-9][ -]?[0-9]{4}[ -]?[0-9]{4}"
+    },
+    {
+      "sensitiveLabel": "birth",
+      "keywords": [
+        "出生日期",
+        "生日",
+        "出生于",
+        "出生年月",
+        "生于"
+      ],
+      "regex": "(?:19|20)[0-9]{2}[-年/.](?:0?[1-9]|1[0-2])[-月/.](?:[12][0-9]|3[01]|0?[1-9])日?"
+    },
+    {
+      "sensitiveLabel": "transaction",
+      "keywords": [
+        "转账",
+        "转给",
+        "入账",
+        "消费",
+        "交易金额",
+        "扣款",
+        "汇款",
+        "支付了",
+        "付款",
+        "收款"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "location",
+      "keywords": [
+        "当前位置",
+        "当前坐标",
+        "实时位置",
+        "我的位置",
+        "定位坐标",
+        "经纬度",
+        "我在"
+      ],
+      "regex": "-?[0-9]{1,3}[.][0-9]{4,9} *[,，] *-?[0-9]{1,3}[.][0-9]{4,9}"
+    },
+    {
+      "sensitiveLabel": "account",
+      "keywords": [
+        "银行账户",
+        "银行账号",
+        "存款账号",
+        "收款账号",
+        "银行帐号",
+        "对公账号",
+        "结算账号"
+      ],
+      "regex": "[0-9]{8,23}|[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}"
+    },
+    {
+      "sensitiveLabel": "salary",
+      "keywords": [
+        "工资",
+        "月薪",
+        "年薪",
+        "薪资",
+        "薪水",
+        "税后收入"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "assets",
+      "keywords": [
+        "净资产",
+        "资产",
+        "存款余额",
+        "存款",
+        "账户余额",
+        "可用余额",
+        "持仓市值"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "debt",
+      "keywords": [
+        "债务",
+        "负债",
+        "欠款",
+        "欠债",
+        "贷款余额",
+        "房贷余额",
+        "尚欠"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "condition",
+      "keywords": [
+        "确诊",
+        "患有",
+        "诊断",
+        "病史",
+        "患上",
+        "患了",
+        "患",
+        "得了",
+        "我有",
+        "病情"
+      ],
+      "regex": "糖尿病|高血压|冠心病|哮喘|慢性肾病|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|心脏病|癫痫|脑卒中|甲亢|新冠|高血脂|贫血"
+    },
+    {
+      "sensitiveLabel": "medication",
+      "keywords": [
+        "服用",
+        "用药",
+        "处方",
+        "吃药",
+        "注射",
+        "在吃",
+        "口服",
+        "使用"
+      ],
+      "regex": "二甲双胍|胰岛素|阿司匹林|布洛芬|阿莫西林|氨氯地平|青霉素|舍曲林|阿托伐他汀|奥美拉唑"
+    },
+    {
+      "sensitiveLabel": "lab",
+      "keywords": [
+        "检查结果",
+        "检测结果",
+        "化验结果",
+        "血糖",
+        "血压",
+        "血红蛋白",
+        "检验结果",
+        "报告显示",
+        "HbA1c",
+        "核酸"
+      ],
+      "regex": "(?:HbA1c|HBA1C|LDL|HDL|ALT|AST|血糖|血压|血红蛋白|glucose|Glucose|BP|血脂)?[ :：=为]*[0-9]{1,3}(?:[.][0-9]{1,2})?(?:/[0-9]{2,3})? *(?:mmol/L|mg/dL|mmHg|g/L|U/L|%|％)|阳性|阴性|positive|negative"
+    },
+    {
+      "sensitiveLabel": "symptom",
+      "keywords": [
+        "我的症状",
+        "症状",
+        "我有",
+        "我最近",
+        "感觉",
+        "出现",
+        "一直",
+        "持续",
+        "主诉"
+      ],
+      "regex": "发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸"
+    },
+    {
+      "sensitiveLabel": "mental",
+      "keywords": [
+        "确诊",
+        "患有",
+        "诊断",
+        "我有",
+        "心理状况",
+        "心理健康",
+        "正在经历",
+        "病史"
+      ],
+      "regex": "抑郁症|焦虑症|焦虑障碍|双相情感障碍|精神分裂症|创伤后应激障碍|重度抑郁|强迫症|惊恐障碍"
+    },
+    {
+      "sensitiveLabel": "disability",
+      "keywords": [
+        "残障",
+        "残疾",
+        "残疾证",
+        "我有",
+        "我是",
+        "患有",
+        "评定为",
+        "鉴定为"
+      ],
+      "regex": "[一二三四1-4]级(?:残疾|残障)?|听力残疾|视力残疾|肢体残疾|智力残疾|听障|视障|失明|截瘫|听力障碍|视力障碍"
+    },
+    {
+      "sensitiveLabel": "treatment",
+      "keywords": [
+        "治疗史",
+        "手术史",
+        "曾经",
+        "曾接受",
+        "做过",
+        "接受过",
+        "接受了",
+        "曾做过",
+        "治疗记录"
+      ],
+      "regex": "化疗|放疗|透析|心脏搭桥(?:手术)?|阑尾切除术|器官移植|肾移植|康复治疗|心理治疗|手术治疗|免疫治疗"
+    },
+    {
+      "sensitiveLabel": "password",
+      "keywords": [
+        "密码",
+        "口令",
+        "登录密码",
+        "门锁密码",
+        "开门密码",
+        "账号密码",
+        "登录口令"
+      ],
+      "regex": "[a-zA-Z0-9!@#$%^&*()_+/.,?~;|{}<>\\[\\]\\\\-]{6,128}"
+    },
+    {
+      "sensitiveLabel": "otp",
+      "keywords": [
+        "动态口令",
+        "动态密码",
+        "一次性密码",
+        "一次性口令",
+        "动态码",
+        "OTP",
+        "otp"
+      ],
+      "regex": "[0-9]{4,8}"
+    },
+    {
+      "sensitiveLabel": "pin",
+      "keywords": [
+        "PIN码",
+        "PIN 码",
+        "PIN",
+        "pin码",
+        "个人识别码",
+        "取款密码"
+      ],
+      "regex": "[0-9]{4,6}"
+    },
+    {
+      "sensitiveLabel": "payment",
+      "keywords": [
+        "支付密码",
+        "交易密码",
+        "付款密码",
+        "支付口令"
+      ],
+      "regex": "[0-9]{6}"
+    },
+    {
+      "sensitiveLabel": "verify",
+      "keywords": [
+        "验证码",
+        "校验码",
+        "短信验证代码",
+        "认证码"
+      ],
+      "regex": "[A-Za-z0-9]{4,8}"
+    },
+    {
+      "sensitiveLabel": "token",
+      "keywords": [
+        "访问令牌",
+        "令牌",
+        "访问凭证",
+        "凭证",
+        "接口密钥",
+        "访问密钥",
+        "授权令牌",
+        "API密钥",
+        "令牌值"
+      ],
+      "regex": "[a-zA-Z0-9_./+~-]{12,512}={0,2}"
+    }
+  ],
+  "en": [
+    {
+      "sensitiveLabel": "bank_card",
+      "keywords": [
+        "card number",
+        "CARD NUMBER",
+        "Card number",
+        "Card Number",
+        "credit card",
+        "CREDIT CARD",
+        "Credit card",
+        "Credit Card",
+        "debit card",
+        "DEBIT CARD",
+        "Debit card",
+        "Debit Card",
+        "card no",
+        "CARD NO",
+        "Card no",
+        "Card No",
+        "card #",
+        "CARD #",
+        "Card #",
+        "cardholder number",
+        "CARDHOLDER NUMBER",
+        "Cardholder number",
+        "Cardholder Number"
+      ],
+      "regex": "[3-6](?:[ -]?[0-9]){15}(?:[ -]?[0-9]{3})?"
+    },
+    {
+      "sensitiveLabel": "account",
+      "keywords": [
+        "bank account",
+        "BANK ACCOUNT",
+        "Bank account",
+        "Bank Account",
+        "account number",
+        "ACCOUNT NUMBER",
+        "Account number",
+        "Account Number",
+        "acct no",
+        "ACCT NO",
+        "Acct no",
+        "Acct No",
+        "iban",
+        "IBAN",
+        "Iban",
+        "account no",
+        "ACCOUNT NO",
+        "Account no",
+        "Account No",
+        "bank acct",
+        "BANK ACCT",
+        "Bank acct",
+        "Bank Acct"
+      ],
+      "regex": "[0-9]{8,23}|[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}"
+    },
+    {
+      "sensitiveLabel": "transaction",
+      "keywords": [
+        "transferred",
+        "TRANSFERRED",
+        "Transferred",
+        "transfer",
+        "TRANSFER",
+        "Transfer",
+        "transaction amount",
+        "TRANSACTION AMOUNT",
+        "Transaction amount",
+        "Transaction Amount",
+        "paid",
+        "PAID",
+        "Paid",
+        "payment of",
+        "PAYMENT OF",
+        "Payment of",
+        "Payment Of",
+        "charged",
+        "CHARGED",
+        "Charged",
+        "debited",
+        "DEBITED",
+        "Debited",
+        "deposited",
+        "DEPOSITED",
+        "Deposited",
+        "purchase of",
+        "PURCHASE OF",
+        "Purchase of",
+        "Purchase Of"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "salary",
+      "keywords": [
+        "salary",
+        "SALARY",
+        "Salary",
+        "monthly pay",
+        "MONTHLY PAY",
+        "Monthly pay",
+        "Monthly Pay",
+        "annual income",
+        "ANNUAL INCOME",
+        "Annual income",
+        "Annual Income",
+        "wages",
+        "WAGES",
+        "Wages",
+        "paycheck",
+        "PAYCHECK",
+        "Paycheck",
+        "take-home pay",
+        "TAKE-HOME PAY",
+        "Take-home pay",
+        "Take-home Pay"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "assets",
+      "keywords": [
+        "net worth",
+        "NET WORTH",
+        "Net worth",
+        "Net Worth",
+        "assets",
+        "ASSETS",
+        "Assets",
+        "balance",
+        "BALANCE",
+        "Balance",
+        "savings",
+        "SAVINGS",
+        "Savings",
+        "holdings",
+        "HOLDINGS",
+        "Holdings"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "debt",
+      "keywords": [
+        "debt",
+        "DEBT",
+        "Debt",
+        "outstanding loan",
+        "OUTSTANDING LOAN",
+        "Outstanding loan",
+        "Outstanding Loan",
+        "mortgage balance",
+        "MORTGAGE BALANCE",
+        "Mortgage balance",
+        "Mortgage Balance",
+        "owe",
+        "OWE",
+        "Owe",
+        "amount owed",
+        "AMOUNT OWED",
+        "Amount owed",
+        "Amount Owed",
+        "liabilities",
+        "LIABILITIES",
+        "Liabilities"
+      ],
+      "regex": "(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?"
+    },
+    {
+      "sensitiveLabel": "condition",
+      "keywords": [
+        "diagnosed with",
+        "DIAGNOSED WITH",
+        "Diagnosed with",
+        "Diagnosed With",
+        "diagnosis",
+        "DIAGNOSIS",
+        "Diagnosis",
+        "i have",
+        "I HAVE",
+        "I have",
+        "I Have",
+        "suffers from",
+        "SUFFERS FROM",
+        "Suffers from",
+        "Suffers From",
+        "medical history",
+        "MEDICAL HISTORY",
+        "Medical history",
+        "Medical History",
+        "patient has",
+        "PATIENT HAS",
+        "Patient has",
+        "Patient Has",
+        "has been diagnosed",
+        "HAS BEEN DIAGNOSED",
+        "Has been diagnosed",
+        "Has Been Diagnosed"
+      ],
+      "regex": "[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke"
+    },
+    {
+      "sensitiveLabel": "medication",
+      "keywords": [
+        "taking",
+        "TAKING",
+        "Taking",
+        "prescribed",
+        "PRESCRIBED",
+        "Prescribed",
+        "medication",
+        "MEDICATION",
+        "Medication",
+        "medications",
+        "MEDICATIONS",
+        "Medications",
+        "on",
+        "ON",
+        "On",
+        "prescription",
+        "PRESCRIPTION",
+        "Prescription",
+        "i take",
+        "I TAKE",
+        "I take",
+        "I Take",
+        "takes",
+        "TAKES",
+        "Takes"
+      ],
+      "regex": "[Mm]etformin|[Ii]nsulin|[Aa]spirin|[Ii]buprofen|[Aa]moxicillin|[Ss]ertraline|[Aa]torvastatin|[Oo]meprazole|[Ll]isinopril"
+    },
+    {
+      "sensitiveLabel": "lab",
+      "keywords": [
+        "lab result",
+        "LAB RESULT",
+        "Lab result",
+        "Lab Result",
+        "test result",
+        "TEST RESULT",
+        "Test result",
+        "Test Result",
+        "glucose",
+        "GLUCOSE",
+        "Glucose",
+        "blood pressure",
+        "BLOOD PRESSURE",
+        "Blood pressure",
+        "Blood Pressure",
+        "hba1c",
+        "HBA1C",
+        "Hba1c",
+        "tested",
+        "TESTED",
+        "Tested",
+        "cholesterol",
+        "CHOLESTEROL",
+        "Cholesterol",
+        "blood test",
+        "BLOOD TEST",
+        "Blood test",
+        "Blood Test",
+        "HbA1c",
+        "bp",
+        "BP",
+        "Bp",
+        "result",
+        "RESULT",
+        "Result"
+      ],
+      "regex": "(?:HbA1c|HBA1C|LDL|HDL|ALT|AST|血糖|血压|血红蛋白|glucose|Glucose|BP|血脂)?[ :：=为]*[0-9]{1,3}(?:[.][0-9]{1,2})?(?:/[0-9]{2,3})? *(?:mmol/L|mg/dL|mmHg|g/L|U/L|%|％)|阳性|阴性|positive|negative"
+    },
+    {
+      "sensitiveLabel": "symptom",
+      "keywords": [
+        "symptoms",
+        "SYMPTOMS",
+        "Symptoms",
+        "symptom",
+        "SYMPTOM",
+        "Symptom",
+        "i have",
+        "I HAVE",
+        "I have",
+        "I Have",
+        "i feel",
+        "I FEEL",
+        "I feel",
+        "I Feel",
+        "i had",
+        "I HAD",
+        "I had",
+        "I Had",
+        "reports",
+        "REPORTS",
+        "Reports",
+        "complains of",
+        "COMPLAINS OF",
+        "Complains of",
+        "Complains Of",
+        "experiencing",
+        "EXPERIENCING",
+        "Experiencing",
+        "i am",
+        "I AM",
+        "I am",
+        "I Am"
+      ],
+      "regex": "[Ff]ever|[Hh]eadache|[Dd]izziness|[Cc]hest pain|[Ff]atigue|[Nn]ausea|[Vv]omiting|[Cc]ough|[Ss]hortness of breath|[Aa]bdominal pain|[Pp]alpitations"
+    },
+    {
+      "sensitiveLabel": "mental",
+      "keywords": [
+        "diagnosed with",
+        "DIAGNOSED WITH",
+        "Diagnosed with",
+        "Diagnosed With",
+        "mental health",
+        "MENTAL HEALTH",
+        "Mental health",
+        "Mental Health",
+        "i have",
+        "I HAVE",
+        "I have",
+        "I Have",
+        "suffer from",
+        "SUFFER FROM",
+        "Suffer from",
+        "Suffer From",
+        "diagnosis",
+        "DIAGNOSIS",
+        "Diagnosis",
+        "history of",
+        "HISTORY OF",
+        "History of",
+        "History Of",
+        "treated for",
+        "TREATED FOR",
+        "Treated for",
+        "Treated For"
+      ],
+      "regex": "[Dd]epression|[Aa]nxiety(?: disorder)?|[Bb]ipolar disorder|PTSD|[Ss]chizophrenia|[Pp]anic disorder|OCD"
+    },
+    {
+      "sensitiveLabel": "disability",
+      "keywords": [
+        "disability",
+        "DISABILITY",
+        "Disability",
+        "disabled",
+        "DISABLED",
+        "Disabled",
+        "i am",
+        "I AM",
+        "I am",
+        "I Am",
+        "i have",
+        "I HAVE",
+        "I have",
+        "I Have",
+        "diagnosed with",
+        "DIAGNOSED WITH",
+        "Diagnosed with",
+        "Diagnosed With",
+        "patient has",
+        "PATIENT HAS",
+        "Patient has",
+        "Patient Has"
+      ],
+      "regex": "[Hh]earing loss|[Hh]earing impairment|[Vv]isual impairment|[Vv]ision loss|[Bb]lind|[Dd]eaf|[Pp]araplegia|[Mm]obility impairment"
+    },
+    {
+      "sensitiveLabel": "treatment",
+      "keywords": [
+        "underwent",
+        "UNDERWENT",
+        "Underwent",
+        "history of",
+        "HISTORY OF",
+        "History of",
+        "History Of",
+        "received",
+        "RECEIVED",
+        "Received",
+        "previous treatment",
+        "PREVIOUS TREATMENT",
+        "Previous treatment",
+        "Previous Treatment",
+        "had",
+        "HAD",
+        "Had",
+        "treated with",
+        "TREATED WITH",
+        "Treated with",
+        "Treated With",
+        "completed",
+        "COMPLETED",
+        "Completed",
+        "previously had",
+        "PREVIOUSLY HAD",
+        "Previously had",
+        "Previously Had"
+      ],
+      "regex": "[Cc]hemotherapy|[Rr]adiotherapy|[Dd]ialysis|[Ss]urgery|[Aa]ppendectomy|[Pp]sychotherapy|[Kk]idney transplant|[Ii]mmunotherapy"
+    },
+    {
+      "sensitiveLabel": "password",
+      "keywords": [
+        "password",
+        "PASSWORD",
+        "Password",
+        "passphrase",
+        "PASSPHRASE",
+        "Passphrase",
+        "passwd",
+        "PASSWD",
+        "Passwd",
+        "pwd",
+        "PWD",
+        "Pwd",
+        "passcode",
+        "PASSCODE",
+        "Passcode"
+      ],
+      "regex": "[a-zA-Z0-9!@#$%^&*()_+/.,?~;|{}<>\\[\\]\\\\-]{6,128}"
+    },
+    {
+      "sensitiveLabel": "otp",
+      "keywords": [
+        "otp",
+        "OTP",
+        "Otp",
+        "one-time password",
+        "ONE-TIME PASSWORD",
+        "One-time password",
+        "One-time Password",
+        "one time password",
+        "ONE TIME PASSWORD",
+        "One time password",
+        "One Time Password",
+        "one-time code",
+        "ONE-TIME CODE",
+        "One-time code",
+        "One-time Code",
+        "one time code",
+        "ONE TIME CODE",
+        "One time code",
+        "One Time Code"
+      ],
+      "regex": "[0-9]{4,8}"
+    },
+    {
+      "sensitiveLabel": "pin",
+      "keywords": [
+        "pin",
+        "PIN",
+        "Pin",
+        "pin code",
+        "PIN CODE",
+        "Pin code",
+        "Pin Code",
+        "atm pin",
+        "ATM PIN",
+        "Atm pin",
+        "Atm Pin",
+        "personal identification number",
+        "PERSONAL IDENTIFICATION NUMBER",
+        "Personal identification number",
+        "Personal Identification Number"
+      ],
+      "regex": "[0-9]{4,6}"
+    },
+    {
+      "sensitiveLabel": "payment",
+      "keywords": [
+        "payment password",
+        "PAYMENT PASSWORD",
+        "Payment password",
+        "Payment Password",
+        "payment pin",
+        "PAYMENT PIN",
+        "Payment pin",
+        "Payment Pin",
+        "Payment PIN",
+        "payment PIN",
+        "Transaction PIN",
+        "TRANSACTION PIN",
+        "transaction PIN",
+        "transaction pin",
+        "Transaction pin",
+        "Transaction Pin",
+        "transaction password",
+        "TRANSACTION PASSWORD",
+        "Transaction password",
+        "Transaction Password",
+        "payment passcode",
+        "PAYMENT PASSCODE",
+        "Payment passcode",
+        "Payment Passcode"
+      ],
+      "regex": "[0-9]{4,8}"
+    },
+    {
+      "sensitiveLabel": "verify",
+      "keywords": [
+        "verification code",
+        "VERIFICATION CODE",
+        "Verification code",
+        "Verification Code",
+        "security code",
+        "SECURITY CODE",
+        "Security code",
+        "Security Code",
+        "confirmation code",
+        "CONFIRMATION CODE",
+        "Confirmation code",
+        "Confirmation Code",
+        "auth code",
+        "AUTH CODE",
+        "Auth code",
+        "Auth Code",
+        "sms code",
+        "SMS CODE",
+        "Sms code",
+        "Sms Code",
+        "validation code",
+        "VALIDATION CODE",
+        "Validation code",
+        "Validation Code"
+      ],
+      "regex": "[A-Za-z0-9]{4,8}"
+    },
+    {
+      "sensitiveLabel": "token",
+      "keywords": [
+        "access token",
+        "ACCESS TOKEN",
+        "Access token",
+        "Access Token",
+        "api key",
+        "API KEY",
+        "Api key",
+        "Api Key",
+        "API key",
+        "API Key",
+        "api_key",
+        "API_KEY",
+        "Api_key",
+        "api-key",
+        "API-KEY",
+        "Api-key",
+        "bearer",
+        "BEARER",
+        "Bearer",
+        "access_token",
+        "ACCESS_TOKEN",
+        "Access_token",
+        "auth token",
+        "AUTH TOKEN",
+        "Auth token",
+        "Auth Token",
+        "credential",
+        "CREDENTIAL",
+        "Credential",
+        "client_secret",
+        "CLIENT_SECRET",
+        "Client_secret",
+        "token",
+        "TOKEN",
+        "Token",
+        "secret key",
+        "SECRET KEY",
+        "Secret key",
+        "Secret Key"
+      ],
+      "regex": "[a-zA-Z0-9_./+~-]{12,512}={0,2}"
+    }
+  ],
+  "diagnostics": [
+    {
+      "sensitiveLabel": "door_code",
+      "keywords": [
+        "门锁密码",
+        "开门密码"
+      ],
+      "regex": "[0-9]{6}"
+    },
+    {
+      "sensitiveLabel": "medical_word",
+      "keywords": [
+        "糖尿病",
+        "高血压"
+      ],
+      "regex": ""
+    }
+  ]
+}

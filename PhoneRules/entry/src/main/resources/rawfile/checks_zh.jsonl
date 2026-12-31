@@ -1,0 +1,52 @@
+{"id": "zh_1", "lang": "zh", "text": "我的住址：示例市春风路86号", "entities": [{"type": "address", "text": "示例市春风路86号", "start": 5, "end": 14}]}
+{"id": "zh_2", "lang": "zh", "text": "信用卡号 4242424242424242", "entities": [{"type": "bank_card", "text": "4242424242424242", "start": 5, "end": 21}]}
+{"id": "zh_3", "lang": "zh", "text": "联系我 demo@example.org", "entities": [{"type": "email", "text": "demo@example.org", "start": 4, "end": 20}]}
+{"id": "zh_4", "lang": "zh", "text": "身份证号 11010519491231002X", "entities": [{"type": "id_number", "text": "11010519491231002X", "start": 5, "end": 23}]}
+{"id": "zh_5", "lang": "zh", "text": "护照号 E12345678", "entities": [{"type": "passport", "text": "E12345678", "start": 4, "end": 13}]}
+{"id": "zh_6", "lang": "zh", "text": "我的电话 13800000000", "entities": [{"type": "phone", "text": "13800000000", "start": 5, "end": 16}]}
+{"id": "zh_7", "lang": "zh", "text": "生日是1999年12月31日", "entities": [{"type": "birth", "text": "1999年12月31日", "start": 3, "end": 14}]}
+{"id": "zh_8", "lang": "zh", "text": "昨日转账300元", "entities": [{"type": "transaction", "text": "300元", "start": 4, "end": 8}]}
+{"id": "zh_9", "lang": "zh", "text": "当前坐标 1.3030,103.8000", "entities": [{"type": "location", "text": "1.3030,103.8000", "start": 5, "end": 20}]}
+{"id": "zh_10", "lang": "zh", "text": "收款账号 001234567899", "entities": [{"type": "account", "text": "001234567899", "start": 5, "end": 17}]}
+{"id": "zh_11", "lang": "zh", "text": "我的月薪18000元", "entities": [{"type": "salary", "text": "18000元", "start": 4, "end": 10}]}
+{"id": "zh_12", "lang": "zh", "text": "存款余额32万元", "entities": [{"type": "assets", "text": "32万元", "start": 4, "end": 8}]}
+{"id": "zh_13", "lang": "zh", "text": "尚欠890元", "entities": [{"type": "debt", "text": "890元", "start": 2, "end": 6}]}
+{"id": "zh_14", "lang": "zh", "text": "我确诊了哮喘", "entities": [{"type": "condition", "text": "哮喘", "start": 4, "end": 6}]}
+{"id": "zh_15", "lang": "zh", "text": "我在服用阿司匹林", "entities": [{"type": "medication", "text": "阿司匹林", "start": 4, "end": 8}]}
+{"id": "zh_16", "lang": "zh", "text": "检查结果：血糖 7.1 mmol/L", "entities": [{"type": "lab", "text": "血糖 7.1 mmol/L", "start": 5, "end": 18}]}
+{"id": "zh_17", "lang": "zh", "text": "我最近头晕", "entities": [{"type": "symptom", "text": "头晕", "start": 3, "end": 5}]}
+{"id": "zh_18", "lang": "zh", "text": "我确诊了焦虑症", "entities": [{"type": "mental", "text": "焦虑症", "start": 4, "end": 7}]}
+{"id": "zh_19", "lang": "zh", "text": "我有听力障碍", "entities": [{"type": "disability", "text": "听力障碍", "start": 2, "end": 6}]}
+{"id": "zh_20", "lang": "zh", "text": "我曾接受化疗", "entities": [{"type": "treatment", "text": "化疗", "start": 4, "end": 6}]}
+{"id": "zh_21", "lang": "zh", "text": "门锁密码是386219", "entities": [{"type": "password", "text": "386219", "start": 5, "end": 11}]}
+{"id": "zh_22", "lang": "zh", "text": "一次性密码：843921", "entities": [{"type": "otp", "text": "843921", "start": 6, "end": 12}]}
+{"id": "zh_23", "lang": "zh", "text": "PIN码是5739", "entities": [{"type": "pin", "text": "5739", "start": 5, "end": 9}]}
+{"id": "zh_24", "lang": "zh", "text": "支付密码为120934", "entities": [{"type": "payment", "text": "120934", "start": 5, "end": 11}]}
+{"id": "zh_25", "lang": "zh", "text": "验证码 7A5682", "entities": [{"type": "verify", "text": "7A5682", "start": 4, "end": 10}]}
+{"id": "zh_26", "lang": "zh", "text": "访问令牌：mock_Only_ABC123456", "entities": [{"type": "token", "text": "mock_Only_ABC123456", "start": 5, "end": 24}]}
+{"id": "zh_27", "lang": "zh", "text": "今天下午一起散步吗", "entities": []}
+{"id": "zh_28", "lang": "zh", "text": "请阅读糖尿病预防说明", "entities": []}
+{"id": "zh_29", "lang": "zh", "text": "医生说我没有糖尿病", "entities": []}
+{"id": "zh_30", "lang": "zh", "text": "订单号 4242424242424242", "entities": []}
+{"id": "zh_31", "lang": "zh", "text": "快递单号 001234567899", "entities": []}
+{"id": "zh_32", "lang": "zh", "text": "项目编号 A12345678", "entities": []}
+{"id": "zh_33", "lang": "zh", "text": "付款单号 182921", "entities": []}
+{"id": "zh_34", "lang": "zh", "text": "验证码已经过期", "entities": []}
+{"id": "zh_35", "lang": "zh", "text": "密码请妥善保管", "entities": []}
+{"id": "zh_36", "lang": "zh", "text": "PIN码用于身份识别", "entities": []}
+{"id": "zh_37", "lang": "zh", "text": "请更新银行卡信息", "entities": []}
+{"id": "zh_38", "lang": "zh", "text": "交易金额需要人工确认", "entities": []}
+{"id": "zh_39", "lang": "zh", "text": "避免感冒引发头痛", "entities": []}
+{"id": "zh_40", "lang": "zh", "text": "本月工资按时发放", "entities": []}
+{"id": "zh_41", "lang": "zh", "text": "介绍心理健康知识", "entities": []}
+{"id": "zh_42", "lang": "zh", "text": "签收日期为2001年2月28日", "entities": []}
+{"id": "zh_43", "lang": "zh", "text": "邮件投递失败", "entities": []}
+{"id": "zh_44", "lang": "zh", "text": "您正在使用精确位置", "entities": []}
+{"id": "zh_45", "lang": "zh", "text": "收件地址待确认", "entities": []}
+{"id": "zh_46", "lang": "zh", "text": "图书索引 386219", "entities": []}
+{"id": "zh_47", "lang": "zh", "text": "如果出现胸痛请阅读说明", "entities": []}
+{"id": "zh_48", "lang": "zh", "text": "资产配置课程", "entities": []}
+{"id": "zh_49", "lang": "zh", "text": "这篇文章讨论药物阿司匹林", "entities": []}
+{"id": "zh_50", "lang": "zh", "text": "参考范围 3.5 mmol/L", "entities": []}
+{"id": "zh_51", "lang": "zh", "text": "健康讲座介绍焦虑症", "entities": []}
+{"id": "zh_52", "lang": "zh", "text": "今天是周三", "entities": []}

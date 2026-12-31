@@ -202,3 +202,10 @@ https://huggingface.co/datasets/wan9yu/pii-bench-zh
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+Additional independent test file privacy_gate_gold.jsonl
+Source https://github.com/YauhenBichel/privacy-gate-llm/blob/main/data/gold.jsonl
+Copyright 2026 Yauhen Bichel, Apache License 2.0. Original file renamed only.
+Git blob 505cb7cead3a9e158d7cc64f4674acd88c303fb1.
+See privacy_gate_NOTICE.txt and privacy_gate_LICENSE.txt for this file.
+checks_en.jsonl / checks_zh.jsonl are separate, original synthetic engineering checks.

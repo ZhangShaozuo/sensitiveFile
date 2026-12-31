@@ -1,0 +1,360 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>敏感文本识别 | 策略对照与评测</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.72 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;margin:0;background:#f5f7f6;color:#172f3d}header{background:#102f41;color:#fff}main,header div{margin:auto;max-width:1060px;padding:34px 5%}header div{padding-block:45px}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;margin:8px 0 12px}header p{margin:0;color:#d0e7ea;max-width:760px}small,b{font-weight:650;color:#006c63}header small{color:#89ded3;letter-spacing:.15em}section{margin-bottom:42px}h2{font-size:23px;line-height:1.4;margin:0 0 16px}h3{font-size:17px;margin:10px 0;color:#0a625b}em{font-style:normal;font-size:14px;color:#55707b}a{color:#065e7c;text-underline-offset:3px}p{margin:12px 0}.panel,.box{background:white;border:1px solid #d9e4e4;border-radius:14px;padding:20px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scroll{overflow:auto}table{width:100%;font-size:14px;background:#fff;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:11px 12px;border-bottom:1px solid #d7e4e2;text-align:left;vertical-align:top}th{background:#e2eeec}table.num td,table.num th{white-space:nowrap;text-align:right}table.num :first-child{text-align:left}tr.hot{background:#ebf7f1}aside{padding:14px 18px;background:#fff1df;border-left:3px solid #c37c31;margin:14px 0;font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}textarea,select,button{font:inherit;font-size:15px;border-radius:8px;border:1px solid #c3d3d3;padding:8px 12px;background:#fff;color:inherit}button{cursor:pointer;background:#e6f2f0;border-color:transparent;color:#105954}button.primary{background:#08675f;color:white}textarea{display:block;width:100%;margin:12px 0;min-height:90px}input{accent-color:#08675f}#result,pre{overflow-wrap:anywhere;white-space:pre-wrap;background:#eff6f6;padding:15px;border-radius:8px;font-size:15px}pre{font-size:13px;max-height:380px;overflow:auto}summary{cursor:pointer;color:#03615c}li{margin-bottom:10px}.src td:first-child{min-width:135px}.src{min-width:635px}footer{border-top:1px solid #ccd9d6;padding:20px 0;font-size:14px;color:#50717b}@media(max-width:650px){.cols{grid-template-columns:1fr}.panel{padding:14px}header div{padding-block:28px}body{font-size:15px}}@media print{header,body{background:white;color:#102f41}header p,header small{color:inherit}.panel{display:none}.box,tr{break-inside:avoid}main,header div{padding:10px 0}.scroll{overflow:visible}td,th{padding:6px}.src{min-width:0}}
+</style>
+<header><div><small>PHONE RULES　 /　 1.1　　研究评测</small><h1>敏感文本识别的收益与漏报代价</h1>
+<p>在有明确格式和上下文的场景，规则能快速筛选候选。英文叙述性内容很容易被漏掉。建议把高精度命中用于提醒或局部遮盖，未命中的内容仍需其他检测手段。</p></div></header>
+<main><section><h2>01　同样的六类信息，收紧边界后发生了什么</h2>
+<p>在开发机上用 Node.js 24 执行手机工程的识别与评分代码。8,000 条中文样本只计地址、银行卡、邮箱、身份证、护照和手机号。原八类中的姓名与车牌不参与此表。表内结果不代表手机或鸿蒙 PC 真机表现。</p>
+<div class="scroll"><table class="num"><thead><tr><th>策略</th><th>类别误报率</th><th>实体精确率</th><th>实体召回率</th><th>实体 F1</th></tr></thead><tbody>
+<tr><td>原默认策略</td><td>5.74% · 1,979/34,478</td><td>70.78%</td><td>91.52%</td><td>79.83%</td></tr>
+<tr><td>补充中文 · 基础匹配</td><td>1.83% · 631/34,478</td><td>74.12%</td><td>84.90%</td><td>79.14%</td></tr>
+<tr class="hot"><td>补充中文 · 收紧</td><td>0.00% · 0/34,478</td><td>89.84%</td><td>78.85%</td><td>83.99%</td></tr></tbody></table></div>
+<aside><strong>类别误报为零，实体仍会报错。</strong> 一条文本本来就含地址时，识别多出几个字会造成实体误报与漏报，但不会算作在无地址文本上误报。收紧后的地址只有 166/1,684 个精确匹配，另有 1,259 个多报片段。银行卡只找回 108/1,366 个，召回率 7.91%。合成卡号不一定通过 Luhn 校验，不能用它单独决定是否打码。</aside>
+<p>类别误报率按每一条文本与每个参评类别组合计数。分母为没有该类别标注的组合数。只看整句，六类均无标注的 120 条里三组均未触发，但这些文本可能仍含姓名或车牌。默认八类全量 F1 为 78.46%，没有全阴性文本，整句误报率不可估计。</p>
+<em>补充策略根据需求独立编写，没有从基准挖词或拟合阈值。开发期间修复了地址引导词误入结果的问题，因此中文结果属于开发对照，不是盲测。未标注类别不计错，不能据此推断全部 26 类的效果。</em></section>
+<section><h2>02　英文公开集揭示了哪些盲区</h2>
+<p>Privacy Gate Gold 的 206 条虚构英文句子按整句评测。命中任意一处即报警。CLEAN 为负例，HEALTH、SECRET 和 PII 为正例。它同时考查超出指定三大类的个人信息，不能直接换算为金融、医疗或凭证实体的召回率。</p>
+<div class="scroll"><table class="num"><tr><th>英文策略</th><th>CLEAN 误报</th><th>健康组命中</th><th>凭证组命中</th><th>PII 组命中</th><th>整句召回率</th></tr>
+<tr><td>基础匹配</td><td>4/95</td><td>1/42</td><td>21/37</td><td>0/32</td><td>19.82%</td></tr>
+<tr><td>收紧</td><td>0/95</td><td>0/42</td><td>6/37</td><td>0/32</td><td>5.41%</td></tr></table></div>
+<p>少报了 4 条干净文本，同时少识别了 16 条敏感文本。仅 95 个负例无法证明上线后零误报。英文医疗内容尤其需要覆盖口语、病情描述与跨句关系，建议另做医疗实体和语义评测。</p></section>
+<section class="panel"><h2>03　离线试用与策略明细</h2><p>这里与手机工程共用同一份规则源码。浏览器仅在本地运行，时延由当前浏览器测得。请仅用虚构文本，预览可能保留未识别信息。</p>
+<div class="row"><select id="mode" aria-label="选择策略"><option>默认八类</option><option selected>补充中文 · 26</option><option>补充英文 · 19</option><option>补充中英 · 45</option><option>原门锁与病名</option></select><label><input type="checkbox" checked id="strict"> 额外收紧边界</label></div>
+<p id="summary"></p><div class="row"><button data-n="0">订单与卡号</button><button data-n="1">中文病情</button><button data-n="2">英文凭证</button><button data-n="3">窗口外</button></div>
+<textarea id="sample" aria-label="输入合成文本" maxlength="2000" autocomplete="off" spellcheck="false">我的月薪是18000元，验证码为482901。</textarea>
+<div class="row"><button class="primary" id="go">检测并清空输入</button><button id="clear">清除预览</button><em id="time"></em></div><p id="result" aria-live="polite">检测后显示打码结果</p><details><summary>展开当前策略的关键词与完整正则</summary><pre id="policy"></pre></details></section>
+<section><h2>04　适用场景与限制</h2><div class="cols"><div class="box"><h3>适合用于格式明确的候选筛选</h3>
+<ul><li>规则和标签可审计。能逐条解释为什么匹配某个数字、词或格式。</li><li>仅在本地处理，规则更新无需训练。组合策略优先定位关键词，减少无关上下文中的数字匹配。</li><li>凭证有明确字段名、交易有币种和金额时，容易约束边界。可按命中的位置合并打码。</li></ul></div>
+<div class="box"><h3>不宜把未命中视为安全</h3><ul><li>医疗词表有限，否定、假设、他人病史及复合句难以准确区分。</li><li>关键词大小写、缩写、非标准号码、缺少币种和跨窗口长令牌都会影响召回。严格校验可能过滤仍需保护的信息。</li><li>规则之间可能冲突。跨类误报、实体边界错误、整句误报必须分别观察。预览遮盖不等于彻底匿名化。</li></ul></div></div>
+<p><b>模拟范围</b>　纯关键词逐次查找，纯正则扫描全文。组合策略先找关键词，再以整个关键词为中心向前后各取最多 50 个 UTF-8 字节，在完整码点边界向内截取，窗口内执行正则。同一标签和相同位置只计一次，重叠片段合并遮盖。额外收紧含日期、身份证校验位、银行卡校验、金额与币种、坐标范围、有限否定词和部分字段上下文处理。</p>
+<p><b>真机核验</b>　在授权 PC 和手机基础模式上使用相同策略与 UTF-8 文本，逐条比对 50/51 字节、emoji 边界、重复词、词前值、长令牌和相同片段次数。PC 还涉及文件解码、权限、路径、系统服务与正则方言。手机没有调用系统接口。</p>
+<p><b>性能口径</b>　手机页面展示单条扫描时间，批量显示平均、P50、P95、P99、纯扫描吞吐和整体吞吐。后者包含读取、评分与界面调度。开发机测试不作为设备性能结论。另有 90 条中英文人工自检，专用于功能回归。</p></section>
+<section><h2>05　英文公开测试集清单</h2><div class="scroll"><table class="src"><tr><th>公开资源</th><th>适用场景与建议</th><th>使用边界</th></tr>
+<tr><td><a href="https://huggingface.co/datasets/YauhenBichel/privacy-gate-gold">Privacy Gate Gold</a><br>已接入</td><td>206 条虚构文本，95 条 CLEAN。用于测试整句报警与误报率。</td><td>Apache-2.0。句级，无实体位置。已随工程附声明。</td></tr>
+<tr><td><a href="https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1/blob/main/README.md">Gretel PII</a><br>金融</td><td>官方 test 统计中有 663 个信用卡号和 141 个账户号标注。优先独立评测银行卡和账户。</td><td>Apache-2.0。需区分账户号、路由号与交易 ID。不能推断薪资、债务效果。</td></tr>
+<tr><td><a href="https://huggingface.co/datasets/singh-aditya/MACCROBAT_biomedical_ner">MACCROBAT</a><br>医疗</td><td>200 份病例。疾病、用药、检验值、症状等标签可按原文片段评测。</td><td>转换版标示 MIT。核对原始病例权利。出现医学词不等于披露本人病情。</td></tr>
+<tr><td><a href="https://huggingface.co/datasets/josh-hud/code-pii">Code PII</a><br>凭证</td><td>密码、令牌、API key 与类似密钥的占位符。可评估凭证遮盖和误报。</td><td>多种许可，按来源核对。代码场景应与聊天分开，负片段不等于整篇负样本。</td></tr>
+<tr><td><a href="https://huggingface.co/datasets/somukandula/maskara-indian-pii-200k">Maskara Indian PII</a><br>金融与凭证</td><td>合成卡号、密码、API key 和难负例。优先筛选纯英文并按模板去重。</td><td>MIT。包含英语和 Hinglish，地区分布有偏差。</td></tr>
+<tr><td><a href="https://huggingface.co/datasets/nvidia/Nemotron-PII">Nemotron-PII</a><br>跨行业</td><td>10 万条合成英文样本，带位置标注。可从标注清单选出重叠类别。</td><td>CC BY 4.0。仅对确有对应标注的类别计分。</td></tr></table></div>
+<p>只有第一套用于本次英文对照。尚未确认能够同时覆盖工资、资产、负债、OTP、PIN 和支付密码的通用公开集。建议独立收集虚构的英文短信、通知与对话模板，另留未参与策略设计的负例，例如订单编号、公开教程和模板字段。</p></section>
+<footer>依据　<a href="https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/js-apis-identifysensitivecontent#identifysensitivecontentscanfile">华为 scanFile 与 Policy</a>　·　<a href="https://github.com/ZhangShaozuo/sensitiveFile">原始工程</a>　·　<a href="https://github.com/YauhenBichel/privacy-gate-llm/blob/main/data/gold.jsonl">英文测试文件</a></footer></main>
+<script>
+'use strict';
+                                                                           
+                                                                 
+                                                                              
+const names           = ['银行卡','手机号','身份证','邮箱','护照','车牌','姓名','地址']
+const policies           = [
+  { sensitiveLabel:'bank_card', keywords:[], regex:'[3-6][0-9]{15}([0-9]{3})?' },
+  { sensitiveLabel:'phone', keywords:[], regex:'1[3-9][0-9][ -]?[0-9]{4}[ -]?[0-9]{4}' },
+  { sensitiveLabel:'id_number', keywords:[], regex:'[1-9][0-9]{5}(18|19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]' },
+  { sensitiveLabel:'email', keywords:[], regex:'[A-Za-z0-9_+.-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}' },
+  { sensitiveLabel:'passport', keywords:[], regex:'[EG][0-9]{8}' },
+  { sensitiveLabel:'license_plate', keywords:[], regex:'[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼][A-Z][A-Z0-9]{5,6}' },
+  { sensitiveLabel:'person', keywords:[], regex:'[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹喻柏水窦章云苏潘葛范彭郎鲁韦昌马苗方任袁柳鲍史唐费薛雷贺倪汤罗郝安常傅齐康伍余顾孟黄胡林高徐郭梁宋邓杜丁董萧程刘曾蔡田冉钟汪石廖贾夏白段崔姚叶黎江邱熊尹肖毛龙万谭][一-龥]{1,2}' },
+  { sensitiveLabel:'address', keywords:[], regex:'(([一-龥]{2,3}(省|市|自治区))[一-龥]{2,4}市[一-龥]{1,6}(区|县)|[一-龥]{2,4})[一-龥]{1,7}(街|路|巷|道)[0-9]{1,5}号([0-9]{1,3}栋[0-9]{1,5}室)?' }
+]
+
+// These policies are independent of corpus annotations. Stable IDs are used in CSVs.
+function rule(id       , keys       , re       )        {
+  return { sensitiveLabel:id, keywords:keys===''?[]:keys.split('|'), regex:re }
+}
+function en(id       , keys       , re       )        {
+  const words         =[]
+  for(const k of keys.split('|')){
+    const title=k.split(' ').map((w       )=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')
+    for(const w of [k,k.toUpperCase(),k.charAt(0).toUpperCase()+k.slice(1),title]){
+      if(!words.includes(w)) words.push(w)
+    }
+  }
+  return {sensitiveLabel:id,keywords:words,regex:re}
+}
+const card='[3-6](?:[ -]?[0-9]){15}(?:[ -]?[0-9]{3})?'
+const account='[0-9]{8,23}|[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}'
+const amount='(?:USD|SGD|CNY|GBP|EUR|RMB|S[$]|[$¥￥£€])? *[0-9]{1,12}(?:,[0-9]{3})*(?:[.][0-9]{1,2})? *(?:万元|亿元|美元|元|万|USD|SGD|CNY|GBP|EUR|dollars)?'
+const lab='(?:HbA1c|HBA1C|LDL|HDL|ALT|AST|血糖|血压|血红蛋白|glucose|Glucose|BP|血脂)?[ :：=为]*[0-9]{1,3}(?:[.][0-9]{1,2})?(?:/[0-9]{2,3})? *(?:mmol/L|mg/dL|mmHg|g/L|U/L|%|％)|阳性|阴性|positive|negative'
+const secret='[a-zA-Z0-9!@#$%^&*()_+/.,?~;|{}<>\\[\\]\\\\-]{6,128}'
+const token='[a-zA-Z0-9_./+~-]{12,512}={0,2}'
+const code='[0-9]{4,8}'
+const zhNames         =['地址','银行卡号','邮箱','身份证号','护照号','手机号','出生日期','交易信息','当前精确位置','银行账户号码','工资','资产','债务','疾病／医疗状况','用药','医疗检查结果','症状','心理健康','残障信息','治疗历史','密码','OTP','PIN 码','支付密码','验证码','访问令牌／凭证']
+const zh         =[
+  rule('address','地址|住址|住在|寄到|送到|居住地|收件地','[一-龥]{2,32}(?:街道|路|街|巷|大道)[0-9]{1,5}号(?:[0-9]{1,4}[栋楼座])?(?:[0-9]{1,5}室)?'),
+  rule('bank_card','银行卡|信用卡|储蓄卡|借记卡|卡号',card),
+  rule('email','','[A-Za-z0-9_+%-]+(?:[.][A-Za-z0-9_+%-]+)*@[A-Za-z0-9-]+(?:[.][A-Za-z0-9-]+)*[.][A-Za-z]{2,24}'),
+  rule('id_number','','[1-9][0-9]{5}(?:18|19|20)[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]'),
+  rule('passport','护照|旅行证件','[EeGg][0-9]{8}|[Ee][A-Za-z][0-9]{7}'),
+  rule('phone','','1[3-9][0-9][ -]?[0-9]{4}[ -]?[0-9]{4}'),
+  rule('birth','出生日期|生日|出生于|出生年月|生于','(?:19|20)[0-9]{2}[-年/.](?:0?[1-9]|1[0-2])[-月/.](?:[12][0-9]|3[01]|0?[1-9])日?'),
+  rule('transaction','转账|转给|入账|消费|交易金额|扣款|汇款|支付了|付款|收款',amount),
+  rule('location','当前位置|当前坐标|实时位置|我的位置|定位坐标|经纬度|我在','-?[0-9]{1,3}[.][0-9]{4,9} *[,，] *-?[0-9]{1,3}[.][0-9]{4,9}'),
+  rule('account','银行账户|银行账号|存款账号|收款账号|银行帐号|对公账号|结算账号',account),
+  rule('salary','工资|月薪|年薪|薪资|薪水|税后收入',amount),
+  rule('assets','净资产|资产|存款余额|存款|账户余额|可用余额|持仓市值',amount),
+  rule('debt','债务|负债|欠款|欠债|贷款余额|房贷余额|尚欠',amount),
+  rule('condition','确诊|患有|诊断|病史|患上|患了|患|得了|我有|病情','糖尿病|高血压|冠心病|哮喘|慢性肾病|肾衰竭|乙肝|肺炎|结核病|白血病|乳腺癌|肺癌|癌症|艾滋病|心脏病|癫痫|脑卒中|甲亢|新冠|高血脂|贫血'),
+  rule('medication','服用|用药|处方|吃药|注射|在吃|口服|使用','二甲双胍|胰岛素|阿司匹林|布洛芬|阿莫西林|氨氯地平|青霉素|舍曲林|阿托伐他汀|奥美拉唑'),
+  rule('lab','检查结果|检测结果|化验结果|血糖|血压|血红蛋白|检验结果|报告显示|HbA1c|核酸',lab),
+  rule('symptom','我的症状|症状|我有|我最近|感觉|出现|一直|持续|主诉','发热|发烧|头晕|头痛|胸闷|胸痛|乏力|呕吐|恶心|腹痛|咳嗽|气短|呼吸困难|失眠|腹泻|心悸'),
+  rule('mental','确诊|患有|诊断|我有|心理状况|心理健康|正在经历|病史','抑郁症|焦虑症|焦虑障碍|双相情感障碍|精神分裂症|创伤后应激障碍|重度抑郁|强迫症|惊恐障碍'),
+  rule('disability','残障|残疾|残疾证|我有|我是|患有|评定为|鉴定为','[一二三四1-4]级(?:残疾|残障)?|听力残疾|视力残疾|肢体残疾|智力残疾|听障|视障|失明|截瘫|听力障碍|视力障碍'),
+  rule('treatment','治疗史|手术史|曾经|曾接受|做过|接受过|接受了|曾做过|治疗记录','化疗|放疗|透析|心脏搭桥(?:手术)?|阑尾切除术|器官移植|肾移植|康复治疗|心理治疗|手术治疗|免疫治疗'),
+  rule('password','密码|口令|登录密码|门锁密码|开门密码|账号密码|登录口令',secret),
+  rule('otp','动态口令|动态密码|一次性密码|一次性口令|动态码|OTP|otp',code),
+  rule('pin','PIN码|PIN 码|PIN|pin码|个人识别码|取款密码','[0-9]{4,6}'),
+  rule('payment','支付密码|交易密码|付款密码|支付口令','[0-9]{6}'),
+  rule('verify','验证码|校验码|短信验证代码|认证码','[A-Za-z0-9]{4,8}'),
+  rule('token','访问令牌|令牌|访问凭证|凭证|接口密钥|访问密钥|授权令牌|API密钥|令牌值',token)
+]
+const enNames         =['银行卡号','银行账户号码','交易信息','工资','资产','债务','疾病／医疗状况','用药','医疗检查结果','症状','心理健康','残障信息','治疗历史','密码','OTP','PIN 码','支付密码','验证码','访问令牌／凭证']
+const english         =[
+  en('bank_card','card number|credit card|debit card|card no|card #|cardholder number',card),
+  en('account','bank account|account number|acct no|iban|account no|bank acct',account),
+  en('transaction','transferred|transfer|transaction amount|paid|payment of|charged|debited|deposited|purchase of',amount),
+  en('salary','salary|monthly pay|annual income|wages|paycheck|take-home pay',amount),
+  en('assets','net worth|assets|balance|savings|holdings',amount),
+  en('debt','debt|outstanding loan|mortgage balance|owe|amount owed|liabilities',amount),
+  en('condition','diagnosed with|diagnosis|i have|suffers from|medical history|patient has|has been diagnosed','[Dd]iabetes(?: mellitus)?|[Hh]ypertension|[Aa]sthma|[Cc]ancer|[Hh]eart disease|[Pp]neumonia|[Ee]pilepsy|[Hh]epatitis B|[Cc]hronic kidney disease|HIV|COVID-19|[Aa]nemia|[Ss]troke'),
+  en('medication','taking|prescribed|medication|medications|on|prescription|i take|takes','[Mm]etformin|[Ii]nsulin|[Aa]spirin|[Ii]buprofen|[Aa]moxicillin|[Ss]ertraline|[Aa]torvastatin|[Oo]meprazole|[Ll]isinopril'),
+  en('lab','lab result|test result|glucose|blood pressure|hba1c|tested|cholesterol|blood test|HbA1c|bp|result',lab),
+  en('symptom','symptoms|symptom|i have|i feel|i had|reports|complains of|experiencing|i am','[Ff]ever|[Hh]eadache|[Dd]izziness|[Cc]hest pain|[Ff]atigue|[Nn]ausea|[Vv]omiting|[Cc]ough|[Ss]hortness of breath|[Aa]bdominal pain|[Pp]alpitations'),
+  en('mental','diagnosed with|mental health|i have|suffer from|diagnosis|history of|treated for','[Dd]epression|[Aa]nxiety(?: disorder)?|[Bb]ipolar disorder|PTSD|[Ss]chizophrenia|[Pp]anic disorder|OCD'),
+  en('disability','disability|disabled|i am|i have|diagnosed with|patient has','[Hh]earing loss|[Hh]earing impairment|[Vv]isual impairment|[Vv]ision loss|[Bb]lind|[Dd]eaf|[Pp]araplegia|[Mm]obility impairment'),
+  en('treatment','underwent|history of|received|previous treatment|had|treated with|completed|previously had','[Cc]hemotherapy|[Rr]adiotherapy|[Dd]ialysis|[Ss]urgery|[Aa]ppendectomy|[Pp]sychotherapy|[Kk]idney transplant|[Ii]mmunotherapy'),
+  en('password','password|passphrase|passwd|pwd|passcode',secret),
+  en('otp','otp|one-time password|one time password|one-time code|one time code',code),
+  en('pin','pin|pin code|atm pin|personal identification number','[0-9]{4,6}'),
+  en('payment','payment password|payment pin|Payment PIN|payment PIN|Transaction PIN|transaction PIN|transaction pin|transaction password|payment passcode','[0-9]{4,8}'),
+  en('verify','verification code|security code|confirmation code|auth code|sms code|validation code','[A-Za-z0-9]{4,8}'),
+  en('token','access token|api key|API key|API Key|api_key|api-key|bearer|access_token|auth token|credential|client_secret|token|secret key',token)
+]
+const legacy         =[rule('door_code','门锁密码|开门密码','[0-9]{6}'),rule('medical_word','糖尿病|高血压','')]
+const modes         =['默认 · 原八类','补充 · 中文','补充 · English','补充 · 中英','原门锁与病名']
+function select(mode       ,bank        =false)         {
+  const a=mode===1?zh:mode===2?english:mode===3?zh.concat(english):mode===4?legacy:policies
+  return bank?a.filter((r       )=>r.sensitiveLabel==='bank_card'):a
+}
+function ids(rules         )         {
+  const out         =[]
+  for(const p of rules) if(!out.includes(p.sensitiveLabel))out.push(p.sensitiveLabel)
+  return out
+}
+function title(id       )       {
+  const i=zh.findIndex((p       )=>p.sensitiveLabel===id)
+  if(i>=0)return zhNames[i]
+  const j=policies.findIndex((p       )=>p.sensitiveLabel===id)
+  if(j>=0)return names[j]
+  return id==='door_code'?'门锁密码':'医疗词'
+}
+function explainRules(rules         )       {
+  return rules.map((p       )=>title(p.sensitiveLabel)+'  ·  '+p.sensitiveLabel+'\n关键词  '+(p.keywords.join(' / ')||'不限制')+'\n正则  '+(p.regex||'不限制')).join('\n\n')
+}
+
+
+
+                                                      
+                                                                                  
+                                                                                   
+                                               
+function width(n       )        {return n<128?1:n<2048?2:n<65536?3:4}
+function cp(s       ,i       )        {return s.codePointAt(i) || 0}
+function bytes(s       )        {
+  let count=0
+  for(let i=0;i<s.length;i++){const v=cp(s,i);count+=width(v);if(v>65535)i++}
+  return count
+}
+// Take only complete Unicode code points on either side of the entire key.
+// Offsets in Span are UTF-16 indices, suitable for ArkTS slice().
+function around(s       ,k       ,i       )       {
+  let a=i,b=i+k.length,n=0
+  while(a>0){
+    let u=a-1
+    if(u>0&&cp(s,u-1)>65535)u--
+    n+=width(cp(s,u))
+    if(n>50)break
+    a=u
+  }
+  n=0
+  while(b<s.length){
+    const c=cp(s,b)
+    n+=width(c)
+    if(n>50)break
+    b+=c>65535?2:1
+  }
+  return {left:a,right:b,at:i,after:i+k.length,key:k}
+}
+function test(pattern       ,s       )        {return new RegExp(pattern).test(s)}
+function validDate(y       ,m       ,d       )        {
+  const x=new Date(Date.UTC(y,m-1,d))
+  return x.getUTCFullYear()===y&&x.getUTCMonth()+1===m&&x.getUTCDate()===d
+}
+function idOK(v       )        {
+  const weights=[7,9,10,5,8,4,2,1,6,3,7,9,10,5,8,4,2]
+  let sum=0
+  for(let i=0;i<17;i++)sum+=Number(v.charAt(i))*weights[i]
+  return '10X98765432'.charAt(sum%11)===v.charAt(17).toUpperCase()&&validDate(Number(v.slice(6,10)),Number(v.slice(10,12)),Number(v.slice(12,14)))
+}
+function cardOK(v       )        {
+  const digits=v.replace(/[ -]/g,'')
+  let sum=0
+  for(let i=0;i<digits.length;i++){
+    let val=Number(digits.charAt(i))
+    if((digits.length-i)%2===0){val*=2;if(val>9)val-=9}
+    sum+=val
+  }
+  return sum%10===0
+}
+const finance=['transaction','salary','assets','debt']
+const clinical=['condition','symptom','mental','lab','medication','disability','treatment']
+const secrets=['password','token','payment','pin','otp','verify']
+function accept(text       ,h     ,w       )        {
+  const a=h.start,b=h.end,id=h.id,v=text.slice(a,b)
+  const left=text.charAt(a-1),right=text.charAt(b)
+  if(w.key.length>0){
+    if(test('^[A-Za-z]',w.key)&&test('[A-Za-z0-9_]',text.charAt(w.at-1)))return false
+    if(test('[A-Za-z]$',w.key)&&test('[A-Za-z_]',text.charAt(w.after)))return false
+    const gap=b<=w.at?text.slice(b,w.at):a>=w.after?text.slice(w.after,a):''
+    if(test('[。！？；;?!\\n\\r]|\\.\\s',gap)||test('[0-9]',gap))return false
+    if(secrets.includes(id)){
+      // Only accept explicitly supplied values. More specific labels win.
+      if(a<w.after||!test('^[\\s:：=\\x22\\x27#-]*(?:(?:is|为|是|为您提供|为您生成|是您本次的|为您发送的|code|Bearer)\\s*[:：=\\x22\\x27-]*\\s*){0,2}$',gap))return false
+      if(test('[A-Za-z0-9_]',right))return false
+      if((id==='password'||id==='pin')&&test('(?:支付|付款|交易|取款|一次性|动态|payment |transaction |one.time )$',text.slice(Math.max(0,w.at-15),w.at).toLowerCase()))return false
+      if(id==='verify'&&!test('[0-9]',v))return false
+      if((id==='token'||id==='password')&&test('[/+=_~-]',right))return false
+      if(test('^(?:example|password|placeholder|undefined|redacted|changeme|your_password|your_token_here|x+|\\*+)$',v.toLowerCase()))return false
+    }
+    if(clinical.includes(id)){
+      const snippet=text.slice(Math.max(0,Math.min(a,w.at)-14),Math.max(b,w.after)).toLowerCase().split(/[。！？；;，,\n]/)
+      const clause=snippet[snippet.length-1]
+      if(test('没有|否认|未患|未确诊|排除|无明显|并非|预防|科普|如果|假如|家族史|无症状|无病史|\\b(no|not|never|denies|without|prevent|prevention|if|avoid|denied|family history)\\b',clause))return false
+      if(test('^[A-Za-z]',v)&&test('[A-Za-z]',left))return false
+      if(test('[A-Za-z]$',v)&&test('[A-Za-z]',right))return false
+    }
+    if(finance.includes(id)){
+      if(!test('[$￥¥£€元万亿]|USD|CNY|SGD|GBP|EUR|RMB|dollars',v))return false
+      if(test('订单号|编号|单号|验证码|order id|reference',gap.toLowerCase()))return false
+    }
+  }
+  if(test('^[0-9]',v)&&test('[0-9]',left))return false
+  if(test('[0-9]$',v)&&test('[0-9]',right))return false
+  if(['bank_card','phone','passport','account','id_number','email'].includes(id)&&test('[a-zA-Z0-9_]',left+right))return false
+  if(id==='bank_card')return cardOK(v)&&!test('^[ -][0-9]',text.slice(b,b+2))
+  if(id==='id_number')return idOK(v)
+  if(id==='birth'){
+    const f=v.split(/[年/月.-]|日/)
+    return validDate(Number(f[0]),Number(f[1]),Number(f[2]))
+  }
+  if(id==='location'){
+    const pair=v.split(/[,，]/)
+    return Math.abs(Number(pair[0]))<=90&&Math.abs(Number(pair[1]))<=180
+  }
+  return true
+}
+class Engine {
+          list           =[]
+          strict        
+  constructor(rules         ,strict        =false){
+    this.strict=strict
+    for(const p of rules){
+      if(!p.sensitiveLabel||bytes(p.sensitiveLabel)>30||p.keywords.length>50||bytes(p.regex)>512||
+        p.keywords.some((k       )=>!k||bytes(k)>30)||(!p.regex&&!p.keywords.length))throw new Error('Policy 参数超限 '+p.sensitiveLabel)
+      this.list.push({policy:p,re:new RegExp(p.regex,'g')})
+    }
+  }
+  scan(text       )       {
+    const hits       =[]
+    const seen=new Set        ()
+    for(const c of this.list){
+      const p=c.policy
+      const windows         =[]
+      if(p.keywords.length===0)windows.push({left:0,right:text.length,at:0,after:0,key:''})
+      for(const key of p.keywords){
+        let i=text.indexOf(key)
+        while(i>=0){
+          windows.push(around(text,key,i))
+          i=text.indexOf(key,i+1)
+        }
+      }
+      // A combined rule with no key never invokes RegExp.exec.
+      for(const w of windows){
+        if(!p.regex){
+          this.add(text,{id:p.sensitiveLabel,start:w.at,end:w.after},w,seen,hits)
+          continue
+        }
+        const region=text.slice(w.left,w.right)
+        const re=c.re
+        re.lastIndex=0
+        let m=re.exec(region)
+        while(m!==null){
+          if(!m[0].length){re.lastIndex++;m=re.exec(region);continue}
+          const v=this.strict?m[0].trim():m[0]
+          const a=w.left+m.index+m[0].indexOf(v)
+          if(v.length)this.add(text,{id:p.sensitiveLabel,start:a,end:a+v.length},w,seen,hits)
+          m=re.exec(region)
+        }
+      }
+    }
+    return hits.sort((a     ,b     )=>a.start-b.start||b.end-a.end)
+  }
+          add(s       ,h     ,w       ,seen            ,hits       )     {
+    // Generic Chinese field syntax: exclude the introducer in e.g. 地址是…路8号.
+    // Do not search outside the window or modify PC-shaped matching in basic mode.
+    if(this.strict&&h.id==='address'&&h.start<=w.at&&w.after<h.end){
+      h.start=w.after
+      if('是为在'.includes(s.charAt(h.start)))h.start++
+      if(h.end-h.start<5)return
+    }
+    const k=h.id+'/'+h.start+'/'+h.end
+    if(seen.has(k)||(this.strict&&!accept(s,h,w)))return
+    seen.add(k)
+    hits.push(h)
+  }
+}
+// Convert positions to a PC-shaped result without discarding occurrence counts.
+function aggregate(text       ,hits       )        {
+  const out        =[]
+  for(const h of hits){
+    const v=text.slice(h.start,h.end)
+    const m=out.find((x      )=>x.sensitiveLabel===h.id&&x.matchContent===v)
+    if(m)m.matchNumber++
+    else out.push({sensitiveLabel:h.id,matchContent:v,matchNumber:1})
+  }
+  return out
+}
+function mask(text       ,hits       )       {
+  // Use only on synthetic inputs. A miss would otherwise echo potentially private text.
+  if(hits.length===0)return '未命中，已隐藏原文'
+  const ordered=hits.slice().sort((a     ,b     )=>a.start-b.start||b.end-a.end)
+  let out='',end=0
+  for(const h of ordered){
+    if(h.start>=end)out+=text.slice(end,h.start)+'〔••••〕'
+    end=Math.max(end,h.end)
+    if(secrets.includes(h.id))while(end<text.length&&test('[A-Za-z0-9_./+=~-]',text.charAt(end)))end++
+  }
+  // Suppress adjacent alphanumeric tails at a truncated byte window and
+  // any unrecognised long ASCII digit / token runs in the *preview only*.
+  return (out+text.slice(end)).replace(/[A-Za-z0-9_./+=~-]{12,}|[0-9]{4,}/g,'〔••••〕')
+
+}
+function preview(text       ,hits       )       {
+  const labels         =[]
+  for(const x of aggregate(text,hits))labels.push(title(x.sensitiveLabel)+' ×'+x.matchNumber)
+  return (labels.length?labels.join('  ')+'\n':'')+mask(text,hits)
+}
+
+const $=id=>document.getElementById(id);
+const input=$('sample'),mode=$('mode'),guard=$('strict');
+function reset(){ $('time').textContent='';$('result').textContent='检测后显示打码结果' }
+function change(){
+  const n=mode.selectedIndex,r=select(n);
+  guard.disabled=n===0||n===4;guard.checked=!guard.disabled;
+  $('summary').textContent=ids(r).map(title).join('、');$('policy').textContent=explainRules(r);reset()
+}
+mode.onchange=change;guard.onchange=reset;input.oninput=reset;
+$('clear').onclick=()=>{input.value='';reset()};
+const cases=[[1,'订单号 4242424242424242。银行卡号 4242424242424242'],[1,'我确诊了哮喘，正在服用阿司匹林。'],[2,'My OTP is 489312. My PIN is 6752.'],[4,'门锁密码'+'测'.repeat(24)+'386219']];
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const [m,v]=cases[+b.dataset.n];mode.selectedIndex=m;change();input.value=v});
+$('go').onclick=()=>{const s=input.value;if(!s.trim())return;input.value='';const e=new Engine(select(mode.selectedIndex),guard.checked);const t=performance.now();const h=e.scan(s);const ms=performance.now()-t;$('time').textContent='浏览器扫描 '+ms.toFixed(3)+' ms · '+h.length+' 处';$('result').textContent=preview(s,h)};
+change();
+</script></html>

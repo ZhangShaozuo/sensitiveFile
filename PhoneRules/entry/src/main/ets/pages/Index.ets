@@ -1,233 +1,279 @@
 import { common } from '@kit.AbilityKit'
-import { systemDateTime, BusinessError } from '@kit.BasicServicesKit'
+import { systemDateTime } from '@kit.BasicServicesKit'
 import { util } from '@kit.ArkTS'
 import { fileIo as fs, picker } from '@kit.CoreFileKit'
-import { Engine, title, detail, engine } from './Engine'
-import { Summary, Sample, Hit, header, names, policies, extra, standalone } from './Bench'
+import { Policy, Sample, modes, policies, zh, english, ids, select, explainRules, title } from './Rules'
+import { Engine, preview, bytes } from './Engine'
+import { Summary, GateRow } from './Bench'
 
-function clockMs(): number {
+function nowMs():number{
   return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP,true)/1000000
 }
-function explain(e:BusinessError):string {
-  let why:string=''
-  switch(e.code){
-    case 201: why='权限校验失败。检查企业权限和签名配置。';break
-    case 801: why='设备不支持该系统能力。';break
-    case 19110001: why='策略参数错误，先选择仅银行卡。';break
-    case 19110002: why='系统识别超时。';break
-    case 19110003: why='文件路径、类型或访问权限不符合要求。';break
-    case 19110004: why='系统识别服务异常。';break
-  }
-  return (e.code===undefined?'':String(e.code)+' ')+why+' '+e.message
-}
-function sleepUi():Promise<void>{
+function pause():Promise<void>{
   return new Promise<void>((resolve:()=>void)=>{setTimeout(()=>resolve(),12)})
 }
-function desc(hits:Hit[]):string {
-  const out:string[]=[]
-  for(const h of hits){
-    const i=policies.findIndex(p=>p.sensitiveLabel===h.sensitiveLabel)
-    const label=i<0?(h.sensitiveLabel==='door_code'?'门锁密码候选':'医疗词'):names[i]
-    out.push(label+'  '+h.matchContent+'  ×'+h.matchNumber)
-  }
-  return out.length>0?out.join('\n'):'没有匹配项'
+function groupName(group:string):string{
+  if(group==='gate')return '英文公开集'
+  if(group==='all')return '中文全量'
+  if(group==='smoke')return '快速抽样'
+  if(group==='chat')return '中文聊天'
+  if(group==='formal')return '中文正式'
+  return group==='en'?'英文自检':'中文自检'
 }
 @Entry
 @Component
 struct Index {
-  private scanner:Engine=new Engine()
+  @State private mode:number=0
+  @State private strict:boolean=false
+  @State private bank:boolean=false
+  @State private commonOnly:boolean=false
+  @State private input:string='订单号 4242424242424242'
+  @State private answer:string=''
+  @State private timer:string=''
+  @State private detail:boolean=false
+  @State private busy:boolean=false
+  @State private running:boolean=false
+  @State private status:string='请选择样本集'
+  @State private progress:number=0
+  @State private metrics:string=''
+  @State private perClass:string=''
+  @State private expand:boolean=false
+  @State private wall:string=''
+  @State private saved:string=''
+  @State private ready:boolean=false
   private stopped:boolean=false
   private rows:string[]=[]
-  @State private busy:boolean=false
-  @State private canExport:boolean=false
-  @State private bankOnly:boolean=false
-  @State private input:string='我的银行卡号是 4242424242424242'
-  @State private path:string=''
-  @State private rulesShown:boolean=false
-  @State private check:string='等待检查'
-  @State private answer:string=''
-  @State private progress:number=0
-  @State private status:string='选择样本范围，所有标注只参与评分。'
-  @State private stats:string=''
-  @State private saveHint:string=''
-  @State private example:string=''
-  private ctx():common.UIAbilityContext { return this.getUIContext().getHostContext() as common.UIAbilityContext }
-  private async probe(more:boolean,fromFile:boolean=false):Promise<void>{
-    if(this.busy||(!fromFile&&!this.input.trim()))return
-    this.busy=true
-    this.answer=''
+
+  private ctx():common.UIAbilityContext{return this.getUIContext().getHostContext() as common.UIAbilityContext}
+  private rules():Policy[]{return select(this.mode,this.bank)}
+  private clearResult():void{
+    this.timer='';this.answer='';this.status='请选择样本集';this.progress=0;this.saved=''
+    this.metrics='';this.perClass='';this.wall='';this.expand=false;this.rows=[];this.ready=false
+  }
+  private switchMode(next:number):void{
+    if(this.mode===next)return
+    this.mode=next;this.strict=next>=1&&next<=3;this.bank=false;this.commonOnly=false
+    this.detail=false;this.clearResult()
+  }
+  private scope(group:string):string[]{
+    let supported=ids(policies)
+    if(group==='zh')supported=ids(zh)
+    if(group==='en')supported=ids(english)
+    if(group!=='zh'&&group!=='en'&&this.commonOnly)supported=supported.filter((k:string)=>ids(zh).includes(k))
+    return ids(this.rules()).filter((k:string)=>supported.includes(k))
+  }
+  private labelList(group:string):string{
+    const labels=group?this.scope(group):ids(this.rules())
+    return labels.map((k:string)=>title(k)).join('、')
+  }
+  private probe():void{
+    if(!this.input.trim()||this.busy)return
     try{
-      this.check=await this.scanner.init(this.ctx())
-      const ruleList=more?extra:(this.bankOnly?policies.slice(0,1):policies)
-      const t=clockMs()
-      const hits=fromFile?await this.scanner.existing(this.path.trim(),ruleList):await this.scanner.scan(this.input,ruleList)
-      const ms=clockMs()-t
-      this.answer=(fromFile?'外部 TXT':(more?'补充规则':'数据集规则'))+'   '+ms.toFixed(2)+' ms\n'+desc(hits)
-      if(!fromFile&&hits.some(h=>h.sensitiveLabel==='bank_card')){
-        const keep=hits.some(h=>h.sensitiveLabel==='bank_card'&&standalone(this.input,h.matchContent))
-        this.answer+='\n应用追加数字边界检查 · '+(keep?'仍会提醒':'已排除嵌在更长数字中的卡号')
-      }
-    }catch(err){this.answer='扫描未完成 · '+explain(err as BusinessError)}
-    finally{this.busy=false}
+      const engine=new Engine(this.rules(),this.strict)
+      const start=nowMs()
+      const hits=engine.scan(this.input)
+      const scanTime=nowMs()-start
+      this.answer=preview(this.input,hits)
+      this.timer='命中 '+hits.length+' 处   ·   扫描 '+scanTime.toFixed(3)+' ms   ·   '+bytes(this.input)+' B'
+      this.input=''
+    }catch(err){this.timer='';this.answer='扫描未完成，未显示原文'}
+  }
+  private update(sum:Summary,start:number,goal:number,label:string):void{
+    const n=sum.times.length
+    this.progress=n*100/goal
+    this.status=label+'  '+n+' / '+goal
+    this.metrics=sum.metrics()
+    const ms=nowMs()-start
+    this.wall='任务耗时 '+(ms/1000).toFixed(2)+' 秒   ·   实际 '+(ms>0?(n*1000/ms).toFixed(1):'—')+' 条/秒'
   }
   private async run(group:string):Promise<void>{
     if(this.busy)return
-    this.busy=true
-    this.progress=0
-    this.stopped=false
-    this.canExport=false
-    this.saveHint=''
-    this.stats=''
-    this.example=''
-    this.rows=[header()]
-    const sum=new Summary()
-    const times:number[]=[]
-    const ruleList=this.bankOnly?policies.slice(0,1):policies
-    const goal=group==='smoke'?40:(group==='all'?8000:(group==='formal'?5000:3000))
-    let phase='正在初始化'
-    const scope=(this.bankOnly?'仅银行卡':'全部八类')+' · '+group
-    let fail=''
-    this.status=phase
+    const scope=this.scope(group)
+    if(!scope.length)return
+    const self=group==='zh'||group==='en'
+    const gate=group==='gate'
+    const goal=gate?206:group==='smoke'?40:group==='all'?8000:group==='formal'?5000:group==='chat'?3000:group==='zh'?52:38
+    const summary=new Summary(scope)
+    const label=gate?'英文公开集 · 按句':groupName(group)+' · '+scope.length+' 类'
+    this.clearResult()
+    this.busy=true;this.running=true;this.stopped=false
+    this.rows=[gate?'id,source,mode,strict,elapsed_ms,gold_label,pred_any':summary.header()]
+    this.status='准备 '+label
+    const start=nowMs()
+    let fail=false
+    let last=start
     try{
-      this.check=await this.scanner.init(this.ctx())
-      for(const source of ['formal','chat']){
-        if(group!=='all'&&group!=='smoke'&&group!==source)continue
+      const engine=new Engine(this.rules(),this.strict)
+      const sources=self?[group]:(group==='all'||group==='smoke'?['formal','chat']:[group])
+      for(const source of sources){
         if(this.stopped)break
-        phase='读取 '+source
-        const f=source==='formal'?'pii_bench_zh.jsonl':'pii_bench_zh_chat.jsonl'
-        const buf=await this.ctx().resourceManager.getRawFileContent(f)
+        const name=gate?'privacy_gate_gold.jsonl':self?'checks_'+source+'.jsonl':source==='formal'?'pii_bench_zh.jsonl':'pii_bench_zh_chat.jsonl'
+        const buf=await this.ctx().resourceManager.getRawFileContent(name)
         const lines=util.TextDecoder.create('utf-8').decodeToString(buf).trim().split('\n')
-        if(lines.length!==(source==='formal'?5000:3000))throw new Error('样本数不符')
+        if(lines.length!==((gate||self)?goal:source==='formal'?5000:3000))throw new Error('count')
         for(let j=0;j<(group==='smoke'?20:lines.length);j++){
           if(this.stopped)break
-          phase=source+' #'+(j+1)
-          const d:Sample=JSON.parse(lines[j]) as Sample
-          phase=d.id
-          const t=clockMs()
-          const hits=await this.scanner.scan(d.text,ruleList)
-          const ms=clockMs()-t
-          if(this.bankOnly)d.entities=d.entities.filter(e=>e.type==='bank_card')
-          const line=sum.record(d,hits)
-          times.push(ms)
-          this.rows.push(line+','+source+','+engine+(this.bankOnly?'_bank':'_all')+','+ms.toFixed(3))
-          const a=line.split(',')
-          if(this.example===''&&a[1]!==a[2]){
-            this.example='首条银行卡提醒错误 · '+d.id+'\n'+d.text+'\n原始结果\n'+desc(hits)
+          if(gate){
+            const g=JSON.parse(lines[j]) as GateRow
+            const t=nowMs()
+            const hits=engine.scan(g.text)
+            this.rows.push(summary.recordGate(g,hits,nowMs()-t,this.mode,this.strict))
+          }else{
+          const d=JSON.parse(lines[j]) as Sample
+          const t=nowMs()
+          const hits=engine.scan(d.text)
+          const elapsed=nowMs()-t
+          this.rows.push(summary.record(d,hits,elapsed,source,this.mode,this.strict))
           }
-          if(sum.n===1||sum.n%25===0){
-            this.progress=sum.n/goal*100
-            this.status=scope+'  '+sum.n+' / '+goal
-            await sleepUi()
+          const n=summary.times.length
+          if(n===1||n%200===0||nowMs()-last>160){
+            this.update(summary,start,goal,label)
+            await pause()
+            last=nowMs()
           }
         }
       }
-    }catch(err){fail=phase+' · '+explain(err as BusinessError)}
+    }catch(err){fail=true}
     finally{
-      this.progress=sum.n/goal*100
-      this.status=scope+' · '+(fail?'失败，已停止':(sum.n===goal?'完成':'手动停止'))+'  '+sum.n+' / '+goal+(fail?'\n'+fail:'')
-      if(times.length>0){
-        times.sort((a:number,b:number)=>a-b)
-        const mean=times.reduce((a:number,b:number)=>a+b,0)/times.length
-        const p95=times[Math.ceil(times.length*0.95)-1]
-        let stat=sum.describe()
-        if(this.bankOnly)stat=stat.split('\n').slice(0,2).join('\n')+'\n银行卡提醒'+stat.split('银行卡提醒')[1]
-        this.stats=stat+'\n单条平均 '+mean.toFixed(3)+' ms  ·  P95 '+p95.toFixed(3)+' ms'
-        this.canExport=true
-      }
-      this.busy=false
+      const n=summary.times.length
+      this.update(summary,start,goal,label)
+      this.status+=(fail?' · 中断，请检查资源或规则':n===goal?' · 完成':' · 已停止')
+      this.perClass=n?summary.breakdown():''
+      this.ready=n>0;this.busy=false;this.running=false
     }
   }
   private async save():Promise<void>{
-    if(this.busy||!this.canExport)return
+    if(this.busy||!this.ready)return
     this.busy=true
     try{
       const opt=new picker.DocumentSaveOptions()
-      opt.newFileNames=['bench_'+engine+'_'+Date.now()+'.csv']
+      opt.newFileNames=['rules_'+this.mode+'_'+Date.now()+'.csv']
       const dest=await new picker.DocumentViewPicker(this.ctx()).save(opt)
-      if(dest.length===0){this.saveHint='已取消';return}
+      if(!dest.length){this.saved='已取消';return}
       const fd=fs.openSync(dest[0],fs.OpenMode.WRITE_ONLY|fs.OpenMode.TRUNC)
       try {
         const csv=this.rows.join('\n')+'\n'
-        if(fs.writeSync(fd.fd,csv)!==csv.length)throw new Error('写入不完整，请重新导出')
+        if(fs.writeSync(fd.fd,csv)!==csv.length)throw new Error('write')
       } finally {fs.closeSync(fd)}
-      this.saveHint='已导出 '+(this.rows.length-1)+' 条，不含原文。'
-    }catch(err){this.saveHint=explain(err as BusinessError)}
+      this.saved='已导出 '+(this.rows.length-1)+' 条，不含正文或命中值'
+    }catch(err){this.saved='导出未完成，请重新选择保存位置'}
     finally{this.busy=false}
   }
   @Builder
-  choice(label:string, value:string) {
-    Button(label).height(34).fontSize(14).layoutWeight(1).backgroundColor('#E3F0F0').fontColor('#105550')
-      .enabled(!this.busy).onClick(()=>{this.input=value;this.answer=''})
+  tab(caption:string,n:number){
+    Button(caption).fontSize(13).height(36).layoutWeight(1)
+      .backgroundColor(this.mode===n?'#0B645B':'#EAF1F4').fontColor(this.mode===n?'#FFFFFF':'#183D53')
+      .enabled(!this.busy).onClick(()=>{this.switchMode(n)})
   }
   @Builder
-  batch(label:string, value:string) {
-    Button(label).fontSize(14).layoutWeight(1).backgroundColor('#0A645E').enabled(!this.busy)
-      .onClick(()=>{this.run(value)})
+  sample(caption:string,value:string){
+    Button(caption).fontSize(13).height(32).layoutWeight(1).backgroundColor('#E7F3F1').fontColor('#145A56')
+      .enabled(!this.busy).onClick(()=>{this.input=value;this.timer='';this.answer=''})
+  }
+  @Builder
+  batch(caption:string,g:string,valid:boolean){
+    Button(caption).layoutWeight(1).fontSize(14).height(38).backgroundColor('#0B645B')
+      .enabled(!this.busy&&valid).onClick(()=>{this.run(g)})
+  }
+  @Builder
+  hint(s:string){
+    Text(s).width('100%').fontSize(13).fontColor('#4A6175').lineHeight(20)
   }
   build(){
     Scroll(){
       Column({space:14}){
         Column({space:6}){
-          Text('PII BENCH ZH    /    01').fontSize(12).fontColor('#92F1DA').letterSpacing(1)
-          Text(title).fontSize(26).fontWeight(FontWeight.Bold).fontColor(Color.White)
-          Text(detail).fontSize(14).fontColor('#D5E5F5')
-          Text(this.check).fontSize(13).fontColor('#B6DEEE')
-        }.width('100%').alignItems(HorizontalAlign.Start).backgroundColor('#142F49').borderRadius(18).padding(18)
+          Text('PHONE RULES    /    1.1').fontSize(12).letterSpacing(2).fontColor('#86E5D3')
+          Text('敏感文本评测').fontWeight(FontWeight.Bold).fontSize(25).fontColor('#FFFFFF')
+          Text('手机本地模拟  ·  UTF-8  ·  不调用系统 scanFile').fontColor('#D2EAF4').fontSize(13)
+        }.alignItems(HorizontalAlign.Start).width('100%').backgroundColor('#12334C').borderRadius(18).padding(18)
         Column({space:10}){
-          Row(){
-            Text('单条验证').fontSize(19).fontWeight(FontWeight.Bold).layoutWeight(1)
-            Text('仅银行卡').fontSize(14)
-            Toggle({type:ToggleType.Switch,isOn:this.bankOnly}).enabled(!this.busy)
-              .onChange((v:boolean)=>{this.bankOnly=v;this.answer=''})
-          }.width('100%')
-          Text('仅使用虚构内容。门锁与病名请点“补充规则”，不计入数据集。').fontColor('#536579').fontSize(13).width('100%')
-          Row({space:6}){
-            this.choice('卡号','我的银行卡号是 4242424242424242')
-            this.choice('订单','订单号 4242424242424242')
-            this.choice('门锁','门锁密码是 386219')
-            this.choice('医疗','医生说我没有糖尿病')
-          }.width('100%')
-          Row({space:6}){
-            this.choice('身份证内的数字','身份证号 420106198210098260')
-            this.choice('门锁 · 超出窗口','门锁密码'+'测'.repeat(24)+'386219')
-          }.width('100%')
-          TextArea({text:this.input}).height(76).fontSize(16).maxLength(2000).enabled(!this.busy)
-            .onChange((v:string)=>{this.input=v;this.answer=''})
-          Row({space:8}){
-            Button('数据集规则').layoutWeight(1).fontSize(15).backgroundColor('#0A645E').enabled(!this.busy).onClick(()=>{this.probe(false)})
-            Button('补充规则').layoutWeight(1).fontSize(15).backgroundColor('#315D89').enabled(!this.busy).onClick(()=>{this.probe(true)})
-          }.width('100%')
-          if(engine==='system_scanFile'){
-            TextInput({text:this.path,placeholder:'可选 · 已获授权的测试 TXT 物理路径'}).enabled(!this.busy).onChange((v:string)=>{this.path=v})
-            Button('单独扫描此文件 · 数据集规则').fontSize(14).width('100%').backgroundColor('#315D89')
-              .enabled(!this.busy&&this.path.trim().length>0).onClick(()=>{this.probe(false,true)})
+          Text('01    选择策略').width('100%').fontWeight(FontWeight.Bold).fontSize(18)
+          Row({space:6}){this.tab('默认八类',0);this.tab('原门锁 / 病名',4)}.width('100%')
+          Row({space:6}){this.tab('补充中文',1);this.tab('补充英文',2);this.tab('补充中英',3)}.width('100%')
+          this.hint(modes[this.mode]+'   ·   '+this.rules().length+' 条策略\n'+this.labelList(''))
+          if(this.mode>0&&this.mode<4){
+            Row(){
+              Text('应用额外收紧边界').layoutWeight(1).fontSize(15)
+              Toggle({type:ToggleType.Switch,isOn:this.strict}).enabled(!this.busy).onChange((v:boolean)=>{this.strict=v;this.clearResult()})
+            }.width('100%')
+            this.hint(this.strict?'启用上下文、日期、号码校验等过滤，可能漏报。':'只按关键词、正则和窗口匹配，结果可能包含误报。')
           }
-          if(this.answer!==''){Text(this.answer).width('100%').fontSize(15).fontColor('#183E5A').copyOption(CopyOptions.InApp)}
-        }.padding(16).borderRadius(18).backgroundColor(Color.White)
-        Column({space:12}){
-          Row(){
-            Text('批量评测').fontSize(19).fontWeight(FontWeight.Bold).layoutWeight(1)
-            Text(this.rulesShown?'收起规则':'查看规则').fontSize(14).fontColor('#006960').padding(6).onClick(()=>{this.rulesShown=!this.rulesShown})
-          }.width('100%')
-          if(this.rulesShown){
-            Text(JSON.stringify(this.bankOnly?policies.slice(0,1):policies,null,2)+'\n单条补充\n'+JSON.stringify(extra,null,2)).width('100%').fontSize(13).copyOption(CopyOptions.InApp)
+          if(this.mode!==4){
+            Row(){
+              Text('仅银行卡').layoutWeight(1).fontSize(15)
+              Toggle({type:ToggleType.Switch,isOn:this.bank}).enabled(!this.busy).onChange((v:boolean)=>{this.bank=v;this.commonOnly=false;this.clearResult()})
+            }.width('100%')
           }
-          Text(this.bankOnly?'只统计银行卡，其他字段不计分。':'统计八类实体，另算银行卡提醒的误报率。').fontSize(13).width('100%').fontColor('#536579')
-          Row({space:8}){this.batch('快速 40','smoke');this.batch('全量 8,000','all')}.width('100%')
-          Row({space:8}){this.batch('正式 5,000','formal');this.batch('聊天 3,000','chat')}.width('100%')
-          Progress({value:this.progress,total:100,type:ProgressType.Linear}).width('100%').color('#10A98B')
-          Text(this.status).width('100%').fontSize(14).fontColor('#385372')
-          if(this.stats!==''){Text(this.stats).fontSize(14).lineHeight(23).width('100%').copyOption(CopyOptions.LocalDevice)}
-          Row({space:8}){
-            Button('停止').fontSize(14).layoutWeight(1).backgroundColor('#A34224').enabled(this.busy)
-              .onClick(()=>{this.stopped=true})
-            Button('导出逐条 CSV').layoutWeight(2).fontSize(14).backgroundColor('#315D89').enabled(!this.busy&&this.canExport)
-              .onClick(()=>{this.save()})
+          Button(this.detail?'收起当前策略':'查看关键词与正则').width('100%').height(34).fontSize(14).fontColor('#134F68').backgroundColor('#E8F3F8')
+            .onClick(()=>{this.detail=!this.detail})
+          if(this.detail){Text(explainRules(this.rules())).width('100%').fontSize(13).lineHeight(21).wordBreak(WordBreak.BREAK_ALL)}
+        }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
+        Column({space:10}){
+          Text('02    单条检测').width('100%').fontSize(18).fontWeight(FontWeight.Bold)
+          this.hint('仅用虚构内容。扫描后清空输入，对命中片段及部分长串打码，漏检内容可能可见。')
+          Row({space:5}){
+            this.sample('银行卡','我的银行卡号是 4242424242424242')
+            this.sample('订单','订单号 4242424242424242')
+            this.sample('门锁','门锁密码是 386219')
           }.width('100%')
-          if(this.saveHint!==''){Text(this.saveHint).fontSize(14).width('100%')}
-          if(this.example!==''){Text(this.example).fontSize(14).lineHeight(22).padding(10).backgroundColor('#FFF4E5').width('100%')}
-        }.padding(16).borderRadius(18).backgroundColor(Color.White)
-        Text('原始结果按类别、原文及次数计分。耗时包含扫描准备和清理。新任务覆盖上一次结果，请先导出。').fontSize(13).fontColor('#536579')
+          Row({space:5}){
+            this.sample('窗口外','门锁密码'+'测'.repeat(24)+'386219')
+            this.sample('病名否定','医生说我没有糖尿病')
+            this.sample('英文','I take aspirin. My OTP is 489312.')
+          }.width('100%')
+          TextArea({text:this.input,placeholder:'输入合成测试文本'}).height(82).maxLength(2000).fontSize(16).enabled(!this.busy)
+            .onChange((v:string)=>{this.input=v;this.timer='';this.answer=''})
+          Button('检测并预览打码').fontSize(15).width('100%').backgroundColor('#0B645B').enabled(!this.busy&&this.input.trim().length>0)
+            .onClick(()=>{this.probe()})
+          if(this.answer.length>0){
+            this.hint(this.timer)
+            Text(this.answer).width('100%').fontSize(15).lineHeight(23).padding(12).backgroundColor('#E9F6F3').borderRadius(10)
+          }
+        }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
+        if(this.mode!==4){
+          Column({space:11}){
+            Text('03    批量评测').width('100%').fontSize(18).fontWeight(FontWeight.Bold)
+            if(this.mode!==2){
+              if(this.mode===0&&!this.bank){
+                Row(){
+                  Text('中文基准只计共有六类').fontSize(14).layoutWeight(1)
+                  Toggle({type:ToggleType.Switch,isOn:this.commonOnly}).enabled(!this.busy)
+                    .onChange((v:boolean)=>{this.commonOnly=v;this.clearResult()})
+                }.width('100%')
+              }
+              this.hint('中文基准只计已标注交集\n'+this.labelList('all'))
+              Row({space:8}){this.batch('快速 40','smoke',true);this.batch('全量 8,000','all',true)}.width('100%')
+              Row({space:8}){this.batch('正式 5,000','formal',true);this.batch('聊天 3,000','chat',true)}.width('100%')
+            }
+            if((this.mode===2||this.mode===3)&&!this.bank){
+              this.hint('Privacy Gate · 95 条干净文本与 111 条敏感文本。按整句是否触发评分，含本策略范围外的个人信息。')
+              Row(){this.batch('英文公开集 206','gate',true)}.width('100%')
+            }
+            this.hint('自检含人工正反例，用于验证功能，不能代表真实效果。')
+            Row({space:8}){
+              this.batch('中文自检 52','zh',this.mode!==2)
+              this.batch('英文自检 38','en',this.mode===2||this.mode===3)
+            }.width('100%')
+            Progress({value:this.progress,total:100,type:ProgressType.Linear}).width('100%').color('#0C9680')
+            Text(this.status).width('100%').fontSize(14).fontColor('#254966')
+            if(this.metrics.length>0){
+              Text(this.metrics).width('100%').fontSize(14).lineHeight(23).padding(10).backgroundColor('#ECF5FA').borderRadius(10)
+              this.hint(this.wall)
+            }
+            Row({space:8}){
+              Button('停止').fontSize(14).layoutWeight(1).backgroundColor('#A44432').enabled(this.running).onClick(()=>{this.stopped=true})
+              Button('导出逐条 CSV').fontSize(14).layoutWeight(2).backgroundColor('#255478').enabled(!this.busy&&this.ready).onClick(()=>{this.save()})
+            }.width('100%')
+            if(this.saved.length>0){this.hint(this.saved)}
+            if(this.perClass.length>0){
+              Button(this.expand?'收起明细':'展开分组指标').fontSize(13).width('100%').backgroundColor('#E7F3F1').fontColor('#145A56')
+                .onClick(()=>{this.expand=!this.expand})
+              if(this.expand){Text(this.perClass).fontSize(14).lineHeight(22).width('100%')}
+            }
+            this.hint('误报率 = 误报负例 / 全部负例。类别微平均按文本与类别组合计数。没有负例时不可评估。扫描耗时不含加载、评分和界面刷新，实际吞吐含这些开销。切换策略前请导出。')
+          }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
+        }
       }.width('100%').constraintSize({maxWidth:720}).padding({left:14,right:14,top:32,bottom:42})
     }.width('100%').height('100%').backgroundColor('#EFF4F7').align(Alignment.Top)
   }
