@@ -1,17 +1,7 @@
 export interface Entity { type: string; text: string; start: number; end: number }
 export interface Sample { id: string; text: string; entities: Entity[] }
 export interface Policy { sensitiveLabel: string; keywords: string[]; regex: string }
-export const names: string[] = ['银行卡','手机号','身份证','邮箱','护照','车牌','姓名','地址']
-export const policies: Policy[] = [
-  { sensitiveLabel:'bank_card', keywords:[], regex:'[3-6][0-9]{15}([0-9]{3})?' },
-  { sensitiveLabel:'phone', keywords:[], regex:'1[3-9][0-9][ -]?[0-9]{4}[ -]?[0-9]{4}' },
-  { sensitiveLabel:'id_number', keywords:[], regex:'[1-9][0-9]{5}(18|19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]' },
-  { sensitiveLabel:'email', keywords:[], regex:'[A-Za-z0-9_+.-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}' },
-  { sensitiveLabel:'passport', keywords:[], regex:'[EG][0-9]{8}' },
-  { sensitiveLabel:'license_plate', keywords:[], regex:'[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼][A-Z][A-Z0-9]{5,6}' },
-  { sensitiveLabel:'person', keywords:[], regex:'[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹喻柏水窦章云苏潘葛范彭郎鲁韦昌马苗方任袁柳鲍史唐费薛雷贺倪汤罗郝安常傅齐康伍余顾孟黄胡林高徐郭梁宋邓杜丁董萧程刘曾蔡田冉钟汪石廖贾夏白段崔姚叶黎江邱熊尹肖毛龙万谭][一-龥]{1,2}' },
-  { sensitiveLabel:'address', keywords:[], regex:'(([一-龥]{2,3}(省|市|自治区))[一-龥]{2,4}市[一-龥]{1,6}(区|县)|[一-龥]{2,4})[一-龥]{1,7}(街|路|巷|道)[0-9]{1,5}号([0-9]{1,3}栋[0-9]{1,5}室)?' }
-]
+export const benchmarkLabels:string[]=['address','bank_card','email','id_number','passport','phone']
 
 // These policies are independent of corpus annotations. Stable IDs are used in CSVs.
 function rule(id:string, keys:string, re:string):Policy {
@@ -86,11 +76,10 @@ export const english:Policy[]=[
   en('verify','verification code|security code|confirmation code|auth code|sms code|validation code','[A-Za-z0-9]{4,8}'),
   en('token','access token|api key|API key|API Key|api_key|api-key|bearer|access_token|auth token|credential|client_secret|token|secret key',token)
 ]
-// Numerical identifiers remain stable for benchmark CSVs. The single-item
-// workflow always uses the bilingual set. 0 is only for historical comparison.
-export const modes:string[]=['旧版八类正则基线','中文规则','英文规则','中英文规则']
+export const modes:string[]=['','中文规则','英文规则','中英文规则']
 export function select(mode:number,bank:boolean=false):Policy[]{
-  const a=mode===1?zh:mode===2?english:mode===3?zh.concat(english):policies
+  if(mode!==1&&mode!==2&&mode!==3)throw new Error('未知规则范围')
+  const a=mode===1?zh:mode===2?english:zh.concat(english)
   return bank?a.filter((r:Policy)=>r.sensitiveLabel==='bank_card'):a
 }
 export function ids(rules:Policy[]):string[]{
@@ -101,7 +90,5 @@ export function ids(rules:Policy[]):string[]{
 export function title(id:string):string{
   const i=zh.findIndex((p:Policy)=>p.sensitiveLabel===id)
   if(i>=0)return zhNames[i]
-  const j=policies.findIndex((p:Policy)=>p.sensitiveLabel===id)
-  if(j>=0)return names[j]
   return id
 }

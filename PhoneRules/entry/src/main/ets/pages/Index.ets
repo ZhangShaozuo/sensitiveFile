@@ -2,10 +2,10 @@ import { common } from '@kit.AbilityKit'
 import { systemDateTime } from '@kit.BasicServicesKit'
 import { util } from '@kit.ArkTS'
 import { fileIo as fs, picker } from '@kit.CoreFileKit'
-import { Policy, Sample, modes, policies, zh, english, ids, select, title } from './Rules'
+import { Policy, Sample, benchmarkLabels, zh, english, ids, select, title } from './Rules'
 import { Engine, Span as MatchSpan, mask, bytes } from './Engine'
 import { Summary, GateRow } from './Bench'
-import { scenes, groupNames, category, listGroup, caption, describe, counts } from './Scenes'
+import { scenes, groupNames, category, filterNotes, caption, describe, counts } from './Scenes'
 
 function nowMs():number{
   try{return systemDateTime.getUptime(systemDateTime.TimeType.STARTUP,true)/1000000}
@@ -15,11 +15,11 @@ function pause():Promise<void>{
   return new Promise<void>((resolve:()=>void)=>{setTimeout(()=>resolve(),12)})
 }
 function groupName(group:string):string{
-  if(group==='gate')return '英文公开集'
-  if(group==='all')return '中文全量'
-  if(group==='smoke')return '快速抽样'
-  if(group==='chat')return '中文聊天'
-  if(group==='formal')return '中文正式'
+  if(group==='gate')return 'Privacy Gate Gold'
+  if(group==='all')return 'PII Bench ZH · 全量'
+  if(group==='smoke')return 'PII Bench ZH · 抽样'
+  if(group==='chat')return 'PII Bench ZH · 聊天'
+  if(group==='formal')return 'PII Bench ZH · 正式'
   return group==='en'?'英文自检':'中文自检'
 }
 @Entry
@@ -28,10 +28,18 @@ struct Index {
   @State private page:number=0
   @State private section:number=0
   @State private expanded:string=''
-  @State private more:boolean=false
-  @State private input:string=scenes[0].body
-  @State private source:string=scenes[0].source
-  @State private summaryText:string='点「检测」查看类别和耗时'
+  @State private kind:number=0
+  @State private demo:number=0
+  @State private input:string=''
+  @State private indexText:string='1'
+  @State private loadedIndex:number=0
+  @State private sampleId:string=''
+  @State private indexError:string=''
+  @State private filterHelp:boolean=false
+  @State private summaryText:string=''
+  private draft:string=''
+  private cacheLines:string[]=[]
+  private cacheFile:string=''
   @State private hitText:string=''
   @State private previewText:string=''
   @State private detected:boolean=false
@@ -39,13 +47,11 @@ struct Index {
   @State private loading:boolean=false
   private matches:MatchSpan[]=[]
   private scanNumber:number=0
-  private chatRow:number=-1
   @State private mode:number=3
   @State private bank:boolean=false
-  @State private commonOnly:boolean=false
   @State private busy:boolean=false
   @State private running:boolean=false
-  @State private status:string='请选择样本集'
+  @State private status:string=''
   @State private progress:number=0
   @State private metrics:string=''
   @State private perClass:string=''
@@ -68,45 +74,98 @@ struct Index {
     this.hitText=''
     this.summaryText=message
   }
+  aboutToAppear():void{
+    if(this.kind===0&&this.loadedIndex===0&&!this.loading)this.loadIndex('1')
+  }
   private edited(v:string):void{
-    // Controlled text changes can be echoed by the editor. Keep a valid scan.
-    if(v===this.input)return
+    if(v===this.input||this.loading)return
     this.input=v
-    this.source='手动输入'
-    this.invalidate(v.trim()?'内容已修改，请重新检测':'请先输入文本或选取示例')
+    this.draft=v
+    this.kind=2
+    this.invalidate('')
   }
   private loadExample(n:number):void{
-    this.input=scenes[n].body
-    this.source=scenes[n].source
-    this.more=false
-    this.invalidate('已载入「'+scenes[n].name+'」，请点检测')
-  }
-  private async loadChat():Promise<void>{
     if(this.loading)return
+    this.kind=1
+    this.demo=n
+    this.input=scenes[n].body
+    this.invalidate('')
+  }
+  private chooseSource(k:number):void{
+    if(k===this.kind||this.loading)return
+    this.kind=k
+    this.invalidate('')
+    if(k===0){
+      this.loadIndex(String(this.loadedIndex||1))
+    }else if(k===1){
+      this.loadExample(this.demo)
+    }else{
+      this.input=this.draft
+    }
+  }
+  private editCopy():void{
+    this.draft=this.input
+    this.chooseSource(2)
+  }
+  private indexChanged(v:string):void{
+    if(v===this.indexText||this.loading)return
+    this.indexText=v
+    this.invalidate('')
+    this.indexError=''
+  }
+  private async loadIndex(raw:string):Promise<void>{
+    if(this.loading||this.busy)return
+    const value=raw.trim()
+    this.indexText=value
+    const n=Number(value)
+    if(!/^[1-9][0-9]{0,3}$/.test(value)||n>8000){
+      this.indexError='请输入 1–8000 的整数'
+      this.invalidate('')
+      return
+    }
+    this.kind=0
+    this.indexError=''
     this.loading=true
-    this.invalidate('正在读取中文聊天样本…')
+    this.invalidate('')
+    const formal=n<=5000
+    const file=formal?'pii_bench_zh.jsonl':'pii_bench_zh_chat.jsonl'
+    const offset=formal?n-1:n-5001
     try{
-      const buf=await this.ctx().resourceManager.getRawFileContent('pii_bench_zh_chat.jsonl')
-      const lines=util.TextDecoder.create('utf-8').decodeToString(buf).trim().split('\n')
-      this.chatRow=(this.chatRow+1)%lines.length
-      const item=JSON.parse(lines[this.chatRow]) as Sample
+      if(this.cacheFile!==file){
+        const buf=await this.ctx().resourceManager.getRawFileContent(file)
+        const lines=util.TextDecoder.create('utf-8').decodeToString(buf).trim().split('\n')
+        if(lines.length!==(formal?5000:3000))throw new Error('count')
+        this.cacheLines=lines
+        this.cacheFile=file
+      }
+      const item=JSON.parse(this.cacheLines[offset]) as Sample
+      if(!item.id||typeof item.text!=='string')throw new Error('row')
+      this.loadedIndex=n
+      this.sampleId=item.id
       this.input=item.text
-      this.source='PII Bench ZH · 合成聊天原文 · '+item.id
-      this.more=false
-      this.invalidate('已载入数据集原文，请点检测')
-    }catch(err){this.invalidate('读取样本失败，请检查聊天数据文件')}
-    finally{this.loading=false}
+    }catch(err){
+      this.indexError='读取失败，请重试'
+      this.cacheFile=''
+      this.cacheLines=[]
+      this.loadedIndex=0
+      this.sampleId=''
+      this.input=''
+    }finally{this.loading=false}
+  }
+  private sampleReady():boolean{
+    return this.kind!==0||(!this.loading&&this.loadedIndex>0&&this.indexText===String(this.loadedIndex)&&!this.indexError)
   }
   private setStrict(v:boolean):void{
     if(v===this.strict)return
     this.strict=v
-    this.invalidate('过滤条件已修改，请重新检测')
+    this.invalidate('')
     this.clearResult()
   }
   private probe():void{
-    if(this.loading||this.busy){this.notifyUser('当前任务尚未结束');return}
+    if(this.loading||this.busy)return
+    if(!this.sampleReady()){this.notifyUser('请先载入样本');return}
     if(!this.input.trim()){
-      this.invalidate('请先输入文本或选取示例')
+      this.invalidate('请输入文本')
       this.notifyUser(this.summaryText)
       return
     }
@@ -133,6 +192,7 @@ struct Index {
     }
   }
   private showMask():void{
+    if(!this.sampleReady())return
     if(!this.detected){
       this.summaryText=this.input.trim()?'请先点击检测，再预览打码':'请先输入文本或选取示例'
       this.notifyUser(this.summaryText)
@@ -146,24 +206,21 @@ struct Index {
   }
   private rules():Policy[]{return select(this.mode,this.bank)}
   private clearResult():void{
-    this.status='请选择样本集';this.progress=0;this.saved=''
+    this.status='';this.progress=0;this.saved=''
     this.metrics='';this.perClass='';this.wall='';this.expand=false;this.rows=[];this.ready=false
   }
   private switchMode(next:number):void{
-    if(this.mode===next)return
-    this.mode=next;this.bank=false;this.commonOnly=false
-    this.clearResult()
+    if(next<1||next>3||this.mode===next)return
+    this.mode=next;this.bank=false;this.clearResult()
   }
   private scope(group:string):string[]{
-    let supported=ids(policies)
+    let supported=benchmarkLabels
     if(group==='zh')supported=ids(zh)
     if(group==='en')supported=ids(english)
-    if(group!=='zh'&&group!=='en'&&this.commonOnly)supported=supported.filter((k:string)=>ids(zh).includes(k))
     return ids(this.rules()).filter((k:string)=>supported.includes(k))
   }
   private labelList(group:string):string{
-    const labels=group?this.scope(group):ids(this.rules())
-    return labels.map((k:string)=>title(k)).join('、')
+    return this.scope(group).map((k:string)=>title(k)).join('、')
   }
   private update(sum:Summary,start:number,goal:number,label:string):void{
     const n=sum.times.length
@@ -181,16 +238,16 @@ struct Index {
     const gate=group==='gate'
     const goal=gate?206:group==='smoke'?40:group==='all'?8000:group==='formal'?5000:group==='chat'?3000:group==='zh'?52:38
     const summary=new Summary(scope)
-    const label=gate?'英文公开集 · 按句':groupName(group)+' · '+scope.length+' 类'
+    const label=gate?'Privacy Gate Gold · 按句':groupName(group)+' · '+scope.length+' 类'
     this.clearResult()
     this.busy=true;this.running=true;this.stopped=false
-    this.rows=[gate?'id,source,mode,strict,elapsed_ms,gold_label,pred_any':summary.header()]
+    this.rows=[gate?'id,source,mode,strict,elapsed_ms,gold_label,pred_any':summary.header()+',sample_index']
     this.status='准备 '+label
     const start=nowMs()
     let fail=false
     let last=start
     try{
-      const engine=new Engine(this.rules(),this.mode!==0&&this.strict)
+      const engine=new Engine(this.rules(),this.strict)
       const sources=self?[group]:(group==='all'||group==='smoke'?['formal','chat']:[group])
       for(const source of sources){
         if(this.stopped)break
@@ -204,13 +261,14 @@ struct Index {
             const g=JSON.parse(lines[j]) as GateRow
             const t=nowMs()
             const hits=engine.scan(g.text)
-            this.rows.push(summary.recordGate(g,hits,nowMs()-t,this.mode,this.mode!==0&&this.strict))
+            this.rows.push(summary.recordGate(g,hits,nowMs()-t,this.mode,this.strict))
           }else{
-          const d=JSON.parse(lines[j]) as Sample
-          const t=nowMs()
-          const hits=engine.scan(d.text)
-          const elapsed=nowMs()-t
-          this.rows.push(summary.record(d,hits,elapsed,source,this.mode,this.mode!==0&&this.strict))
+            const d=JSON.parse(lines[j]) as Sample
+            const t=nowMs()
+            const hits=engine.scan(d.text)
+            const elapsed=nowMs()-t
+            const rowIndex=self?'':String((source==='chat'?5000:0)+j+1)
+            this.rows.push(summary.record(d,hits,elapsed,source,this.mode,this.strict)+','+rowIndex)
           }
           const n=summary.times.length
           if(n===1||n%200===0||nowMs()-last>160){
@@ -254,66 +312,105 @@ struct Index {
   }
   @Builder
   sample(n:number){
-    Button(scenes[n].name).fontSize(13).height(34).layoutWeight(1).backgroundColor('#E7F3F1').fontColor('#145A56')
-      .enabled(!this.loading).onClick(()=>{this.loadExample(n)})
+    Button(scenes[n].name).fontSize(13).height(33).layoutWeight(1)
+      .backgroundColor(this.demo===n?'#0B645B':'#E7F3F1').fontColor(this.demo===n?'#FFFFFF':'#145A56')
+      .onClick(()=>{this.loadExample(n)})
   }
   @Builder
   hint(s:string){
     Text(s).width('100%').fontSize(13).fontColor('#4A6175').lineHeight(20)
   }
   @Builder
+  sourceTab(label:string,k:number){
+    Button(label).height(35).layoutWeight(1).fontSize(14)
+      .backgroundColor(this.kind===k?'#245876':'#EAF1F4').fontColor(this.kind===k?'#FFFFFF':'#183D53')
+      .enabled(!this.loading).onClick(()=>{this.chooseSource(k)})
+  }
+  @Builder
   filterControl(){
     Row(){
-      Text('严格过滤').fontSize(15).layoutWeight(1)
+      Text('严格过滤').fontSize(15).fontWeight(FontWeight.Medium)
+      Text(this.filterHelp?'收起':'查看条件').fontSize(13).fontColor('#006358').padding(9).layoutWeight(1)
+        .onClick(()=>{this.filterHelp=!this.filterHelp})
       Toggle({type:ToggleType.Switch,isOn:this.strict}).enabled(!this.busy&&!this.loading)
         .onChange((v:boolean)=>{this.setStrict(v)})
     }.width('100%')
+    this.hint(this.strict?'命中后再校验号码、金额单位和上下文，减少误报，也可能漏检。':'仅按关键词和正则匹配，不做二次校验。')
+    if(this.filterHelp){
+      Text(filterNotes).width('100%').fontSize(13).lineHeight(22).fontColor('#254966')
+        .padding(12).backgroundColor('#F0F5F8').borderRadius(10)
+    }
+  }
+  @Builder
+  lookupPanel(){
+    this.hint('wan9yu/pii-bench-zh  ·  正式 1–5000 / 聊天 5001–8000')
+    Row({space:6}){
+      TextInput({text:this.indexText,placeholder:'1–8000'}).type(InputType.Number).fontSize(16).layoutWeight(1).height(40)
+        .enabled(!this.loading).onChange((v:string)=>{this.indexChanged(v)})
+        .onSubmit(()=>{this.loadIndex(this.indexText)})
+      Button('查看').fontSize(14).height(38).backgroundColor('#245876').enabled(!this.loading)
+        .onClick(()=>{this.loadIndex(this.indexText)})
+      Button('上一条').fontSize(13).height(38).backgroundColor('#E7F3F1').fontColor('#145A56')
+        .enabled(this.sampleReady()&&this.loadedIndex>1).onClick(()=>{this.loadIndex(String(this.loadedIndex-1))})
+      Button('下一条').fontSize(13).height(38).backgroundColor('#E7F3F1').fontColor('#145A56')
+        .enabled(this.sampleReady()&&this.loadedIndex<8000).onClick(()=>{this.loadIndex(String(this.loadedIndex+1))})
+    }.width('100%')
+    if(this.indexError.length>0){
+      Text(this.indexError).fontSize(14).fontColor('#9F351C').width('100%')
+    }else if(this.loading){
+      this.hint('读取中…')
+    }else if(this.sampleReady()){
+      this.hint('#'+this.loadedIndex+'  ·  '+(this.loadedIndex<=5000?'正式':'聊天')+'  ·  '+this.sampleId)
+    }else{
+      this.hint('输入编号后点「查看」')
+    }
   }
   @Builder
   singlePanel(){
     Column({space:10}){
-      Row(){
-        Text('中英文自动检测').fontSize(18).fontWeight(FontWeight.Bold).layoutWeight(1)
-        Text('清空').fontSize(14).fontColor('#0B645B').padding(6).enabled(!this.loading).onClick(()=>{this.edited('')})
+      Row({space:5}){
+        this.sourceTab('数据集原文',0)
+        this.sourceTab('自编示例',1)
+        this.sourceTab('手动输入',2)
       }.width('100%')
-      this.hint(this.source)
-      TextArea({text:this.input,placeholder:'输入一段虚构消息，或选择下方示例'}).height(118).fontSize(16).maxLength(2000).enabled(!this.loading)
-        .onChange((v:string)=>{this.edited(v)})
-      Row({space:8}){
-        Button('检测').fontSize(16).layoutWeight(1).backgroundColor('#0B645B').enabled(!this.loading)
-          .onClick(()=>{this.probe()})
-        Button(this.previewText.length?'收起预览':'预览打码').fontSize(15).layoutWeight(1).backgroundColor('#245876').enabled(!this.loading)
-          .onClick(()=>{this.showMask()})
-      }.width('100%')
-      Column({space:5}){
-        Text(this.summaryText).fontSize(14).fontColor('#18485A').width('100%').lineHeight(21)
-        if(this.hitText.length>0){
-          Text(this.hitText).fontSize(15).fontColor('#075D51').fontWeight(FontWeight.Medium).width('100%').lineHeight(23)
-        }
-        if(this.previewText.length>0){
-          Divider().color('#C7DCD9')
-          Text('打码预览').fontSize(13).fontColor('#376265').width('100%')
-          Text(this.previewText).width('100%').fontSize(16).lineHeight(24).fontColor('#113A4A')
-        }
-      }.padding(12).width('100%').backgroundColor('#EBF6F4').borderRadius(12)
-      this.filterControl()
-      this.hint(this.strict?'已加号码校验、金额单位和部分否定词过滤，可能漏报。':'按关键词、正则和 50 字节窗口匹配，可能误报。')
-      this.hint('输入框保留原文。仅用虚构内容，预览可能显示漏检片段。')
-    }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
-    Column({space:9}){
-      Text('试一条消息').fontSize(17).fontWeight(FontWeight.Bold).width('100%')
-      Row({space:5}){this.sample(0);this.sample(1);this.sample(2)}.width('100%')
-      Row({space:5}){this.sample(3);this.sample(4);this.sample(6)}.width('100%')
-      if(this.more){
-        Row({space:5}){this.sample(5);this.sample(7);this.sample(8)}.width('100%')
+      if(this.kind===0){
+        this.lookupPanel()
+      }else if(this.kind===1){
+        Row({space:5}){this.sample(0);this.sample(1);this.sample(2)}.width('100%')
+        Row({space:5}){this.sample(3);this.sample(4);this.sample(5)}.width('100%')
+        Row({space:5}){this.sample(6);this.sample(7);this.sample(8)}.width('100%')
         Row({space:5}){this.sample(9);this.sample(10);this.sample(11)}.width('100%')
       }
-      Row({space:5}){
-        Button(this.more?'收起':'更多情景').layoutWeight(1).fontSize(13).backgroundColor('#EFF3F6').fontColor('#164B66')
-          .onClick(()=>{this.more=!this.more})
-        Button(this.loading?'载入中…':'下一条数据集原文').layoutWeight(2).fontSize(13).backgroundColor('#EFF3F6').fontColor('#164B66')
-          .enabled(!this.loading).onClick(()=>{this.loadChat()})
+      if(this.kind===2){
+        TextArea({text:this.input,placeholder:'输入待测文本'}).height(118).fontSize(16).maxLength(2000)
+          .onChange((v:string)=>{this.edited(v)})
+        Text('清空').width('100%').textAlign(TextAlign.End).fontSize(14).fontColor('#0B645B')
+          .onClick(()=>{this.edited('')})
+      }else if(this.sampleReady()){
+        Text(this.input).fontSize(16).lineHeight(25).width('100%').padding(12).backgroundColor('#F0F5F8').borderRadius(10)
+        Text('编辑副本').width('100%').textAlign(TextAlign.End).fontSize(14).fontColor('#0B645B')
+          .onClick(()=>{this.editCopy()})
+      }
+      Row({space:8}){
+        Button('检测').fontSize(16).layoutWeight(1).backgroundColor('#0B645B').enabled(this.sampleReady())
+          .onClick(()=>{this.probe()})
+        Button(this.previewText.length?'收起预览':'预览打码').fontSize(15).layoutWeight(1).backgroundColor('#245876').enabled(this.sampleReady())
+          .onClick(()=>{this.showMask()})
       }.width('100%')
+      if(this.summaryText.length>0){
+        Column({space:5}){
+          Text(this.summaryText).fontSize(14).fontColor('#18485A').width('100%').lineHeight(21)
+          if(this.hitText.length>0){
+            Text(this.hitText).fontSize(15).fontColor('#075D51').fontWeight(FontWeight.Medium).width('100%').lineHeight(23)
+          }
+          if(this.previewText.length>0){
+            Divider().color('#C7DCD9')
+            Text('打码预览').fontSize(13).fontColor('#376265').width('100%')
+            Text(this.previewText).width('100%').fontSize(16).lineHeight(24).fontColor('#113A4A')
+          }
+        }.padding(12).width('100%').backgroundColor('#EBF6F4').borderRadius(12)
+      }
+      this.filterControl()
     }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
   }
   @Builder
@@ -326,10 +423,9 @@ struct Index {
   rulePanel(){
     Column({space:12}){
       Text('检测哪些信息').width('100%').fontSize(18).fontWeight(FontWeight.Bold)
-      this.hint('全部规则由本项目编写。中文覆盖 26 类，其中金融、医疗健康、账号凭证共 19 类也支持英文。单条检测同时执行两种语言的规则。')
+      this.hint('中文 26 类 · 英文 19 类')
       Row({space:6}){this.groupButton(0);this.groupButton(1)}.width('100%')
       Row({space:6}){this.groupButton(2);this.groupButton(3)}.width('100%')
-      this.hint('点分类只切换查看范围。点具体项目可展开关键词和匹配条件。')
       ForEach(category(this.section),(k:string)=>{
         Column({space:6}){
           Row(){
@@ -342,7 +438,7 @@ struct Index {
           Divider().color('#DBE6E8')
         }.width('100%')
       },(k:string)=>k)
-      this.hint('门锁密码归入账号凭证的密码项。病名属于医疗健康的疾病／医疗状况项。组合规则先找关键词，再在前后各 50 个 UTF-8 字节内匹配。')
+      this.hint('组合规则在关键词前后各 50 字节内匹配。')
     }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
   }
   @Builder
@@ -352,78 +448,67 @@ struct Index {
       .enabled(!this.busy).onClick(()=>{this.switchMode(n)})
   }
   @Builder
-  batch(captionText:string,g:string,valid:boolean){
+  batch(captionText:string,g:string){
     Button(captionText).layoutWeight(1).fontSize(14).height(38).backgroundColor('#0B645B')
-      .enabled(!this.busy&&valid).onClick(()=>{this.run(g)})
+      .enabled(!this.busy).onClick(()=>{this.run(g)})
   }
   @Builder
   benchPanel(){
-    Column({space:11}){
-      Text('批量评测').width('100%').fontSize(18).fontWeight(FontWeight.Bold)
-      this.hint('仅在评测时分开运行各语种，以便比较速度和误报。切换设置前请先导出。')
-      Row({space:6}){this.tab('中英同时',3);this.tab('只测中文',1);this.tab('只测英文',2)}.width('100%')
-      Row(){
-        Text('与旧版八类正则对照').layoutWeight(1).fontSize(15)
-        Toggle({type:ToggleType.Switch,isOn:this.mode===0}).enabled(!this.busy)
-          .onChange((v:boolean)=>{if(v!==(this.mode===0)){this.switchMode(v?0:3)}})
-      }.width('100%')
-      if(this.mode===0){
-        this.hint('仅运行早期工程为中文数据集编写的八类正则，供复现旧结果。姓名、车牌只在该对照组内。')
-      }else{
-        this.filterControl()
-      }
+    Column({space:10}){
+      Text('规则范围').width('100%').fontSize(17).fontWeight(FontWeight.Bold)
+      Row({space:6}){this.tab('中英文',3);this.tab('中文',1);this.tab('英文',2)}.width('100%')
+      this.filterControl()
       Row(){
         Text('仅测银行卡').layoutWeight(1).fontSize(15)
         Toggle({type:ToggleType.Switch,isOn:this.bank}).enabled(!this.busy)
-          .onChange((v:boolean)=>{if(v!==this.bank){this.bank=v;this.commonOnly=false;this.clearResult()}})
+          .onChange((v:boolean)=>{if(v!==this.bank){this.bank=v;this.clearResult()}})
       }.width('100%')
+    }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
+    Column({space:11}){
       if(this.mode!==2){
-        if(this.mode===0&&!this.bank){
-          Row(){
-            Text('中文基准只计共有六类').fontSize(14).layoutWeight(1)
-            Toggle({type:ToggleType.Switch,isOn:this.commonOnly}).enabled(!this.busy)
-              .onChange((v:boolean)=>{this.commonOnly=v;this.clearResult()})
-          }.width('100%')
+        Text('wan9yu/pii-bench-zh').width('100%').fontSize(17).fontWeight(FontWeight.Bold)
+        this.hint('中文公开集 · 计分项为'+this.labelList('all'))
+        Row({space:8}){this.batch('全量 8,000','all');this.batch('各前 20 条','smoke')}.width('100%')
+        Row({space:8}){this.batch('正式 5,000','formal');this.batch('聊天 3,000','chat')}.width('100%')
+        Divider().color('#DBE6E8')
+      }
+      if(this.mode!==1&&!this.bank){
+        Text('Privacy Gate Gold').width('100%').fontSize(17).fontWeight(FontWeight.Bold)
+        this.hint('英文公开集 · 95 条非敏感，111 条敏感')
+        Row(){this.batch('整句评测 206','gate')}.width('100%')
+        Divider().color('#DBE6E8')
+      }
+      Text('功能自检 · 项目自编').width('100%').fontSize(17).fontWeight(FontWeight.Bold)
+      Row({space:8}){
+        if(this.mode!==2){this.batch('中文 52','zh')}
+        if(this.mode!==1){this.batch('英文 38','en')}
+      }.width('100%')
+      if(this.status.length>0){
+        Progress({value:this.progress,total:100,type:ProgressType.Linear}).width('100%').color('#0C9680')
+        Text(this.status).width('100%').fontSize(14).fontColor('#254966')
+        if(this.metrics.length>0){
+          Text(this.metrics).width('100%').fontSize(14).lineHeight(23).padding(10).backgroundColor('#ECF5FA').borderRadius(10)
+          this.hint(this.wall)
         }
-        this.hint('中文基准只计已标注交集\n'+this.labelList('all'))
-        Row({space:8}){this.batch('快速 40','smoke',true);this.batch('全量 8,000','all',true)}.width('100%')
-        Row({space:8}){this.batch('正式 5,000','formal',true);this.batch('聊天 3,000','chat',true)}.width('100%')
+        Row({space:8}){
+          Button('停止').fontSize(14).layoutWeight(1).backgroundColor('#A44432').enabled(this.running).onClick(()=>{this.stopped=true})
+          Button('导出逐条 CSV').fontSize(14).layoutWeight(2).backgroundColor('#255478').enabled(!this.busy&&this.ready).onClick(()=>{this.save()})
+        }.width('100%')
+        if(this.saved.length>0){this.hint(this.saved)}
+        if(this.perClass.length>0){
+          Button(this.expand?'收起明细':'展开分组指标').fontSize(13).width('100%').backgroundColor('#E7F3F1').fontColor('#145A56')
+            .onClick(()=>{this.expand=!this.expand})
+          if(this.expand){Text(this.perClass).fontSize(14).lineHeight(22).width('100%')}
+        }
+        if(this.expand){this.hint('误报率 = 误报负例数 / 负例总数')}
       }
-      if((this.mode===2||this.mode===3)&&!this.bank){
-        this.hint('Privacy Gate · 95 条干净文本与 111 条敏感文本。按整句是否触发评分，含本策略范围外的个人信息。')
-        Row(){this.batch('英文公开集 206','gate',true)}.width('100%')
-      }
-      if(this.mode!==0){
-      this.hint('自检含人工正反例，用于验证功能，不能代表真实效果。')
-      Row({space:8}){
-        this.batch('中文自检 52','zh',this.mode!==2&&this.mode!==0)
-        this.batch('英文自检 38','en',this.mode===2||this.mode===3)
-      }.width('100%')
-      }
-      Progress({value:this.progress,total:100,type:ProgressType.Linear}).width('100%').color('#0C9680')
-      Text(this.status).width('100%').fontSize(14).fontColor('#254966')
-      if(this.metrics.length>0){
-        Text(this.metrics).width('100%').fontSize(14).lineHeight(23).padding(10).backgroundColor('#ECF5FA').borderRadius(10)
-        this.hint(this.wall)
-      }
-      Row({space:8}){
-        Button('停止').fontSize(14).layoutWeight(1).backgroundColor('#A44432').enabled(this.running).onClick(()=>{this.stopped=true})
-        Button('导出逐条 CSV').fontSize(14).layoutWeight(2).backgroundColor('#255478').enabled(!this.busy&&this.ready).onClick(()=>{this.save()})
-      }.width('100%')
-      if(this.saved.length>0){this.hint(this.saved)}
-      if(this.perClass.length>0){
-        Button(this.expand?'收起明细':'展开分组指标').fontSize(13).width('100%').backgroundColor('#E7F3F1').fontColor('#145A56')
-          .onClick(()=>{this.expand=!this.expand})
-        if(this.expand){Text(this.perClass).fontSize(14).lineHeight(22).width('100%')}
-      }
-      this.hint('误报率 = 误报负例 / 全部负例。类别微平均按文本与类别组合计数。没有负例时不可评估。扫描耗时不含加载、评分和界面刷新，实际吞吐含这些开销。切换策略前请导出。')
     }.width('100%').padding(16).borderRadius(18).backgroundColor(Color.White)
   }
   build(){
     Column({space:10}){
       Row(){
         Text('敏感文本检测').fontWeight(FontWeight.Bold).fontSize(21).fontColor('#17384C').layoutWeight(1)
-        Text('本地模拟  ·  1.2').fontSize(13).fontColor('#375C66')
+        Text('本地模拟  ·  1.3').fontSize(13).fontColor('#375C66')
       }.width('100%').padding({left:6,right:6})
       Row({space:6}){
         this.nav('单条检测',0)

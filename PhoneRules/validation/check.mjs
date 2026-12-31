@@ -17,17 +17,17 @@ try{
     writeFileSync(join(dir,f+'.ts'),s)
   }
   const mod=name=>import(pathToFileURL(join(dir,name+'.ts')))
-  const {select,ids,zh,english,policies,modes}=await mod('Rules')
+  const {select,ids,zh,english,benchmarkLabels,modes}=await mod('Rules')
   // Deliberately small fixtures for keyword-only and byte-window tests.
-  const legacy=[{sensitiveLabel:'door_code',keywords:['门锁密码','开门密码'],regex:'[0-9]{6}'},
+  const edgeCases=[{sensitiveLabel:'door_code',keywords:['门锁密码','开门密码'],regex:'[0-9]{6}'},
                 {sensitiveLabel:'medical_word',keywords:['糖尿病','高血压'],regex:''}]
   const {Engine,bytes,mask,preview,aggregate}=await mod('Engine')
   const {Summary,pct,quantile}=await mod('Bench')
   assert.equal(zh.length,26);assert.equal(english.length,19)
   assert.equal(ids(zh).length,26);assert.equal(ids(english).length,19)
-  for(let i=0;i<modes.length;i++)new Engine(select(i))
+  for(let i=1;i<modes.length;i++)new Engine(select(i))
   assert.equal(bytes('A中😀'),8)
-  const scan=(s,items=legacy,strict=false)=>new Engine(items,strict).scan(s)
+  const scan=(s,items=edgeCases,strict=false)=>new Engine(items,strict).scan(s)
   const key='门锁密码',v='386219'
   for(const pad of [' '.repeat(44),'💡'.repeat(11),'测'.repeat(14)+'12'.replace(/\d/g,' ')]){
     for(const s of [key+pad+v,v+pad+key])assert.equal(scan(s).length,1)
@@ -80,6 +80,10 @@ try{
   }
   assert.equal(preview('地址是南湖路33号',scan('地址是南湖路33号',zh,true)).includes('地址是〔'),true)
   assert.equal(mask('123456abc',[{start:0,end:6,id:'password'}]).includes('abc'),false)
+  assert.throws(()=>select(0))
+  assert.equal(scan('月薪 8500',zh,true).length,0)
+  assert.equal(scan('月薪 8500 元',zh,true).length,1)
+  assert.equal(scan('月薪 8500',zh,false).length,1)
   console.log('Core checks passed')
   if(process.argv.includes('--full')){
     const gates=samples('privacy_gate_gold')
@@ -95,8 +99,8 @@ try{
     }
     const data=samples('pii_bench_zh').concat(samples('pii_bench_zh_chat'))
     assert.equal(data.length,8000)
-    const shared=ids(zh).filter(k=>ids(policies).includes(k))
-    for(const [mode,strict,scope] of [[0,false,ids(policies)],[0,false,shared],[1,false,shared],[1,true,shared],[3,true,shared]]){
+    const shared=benchmarkLabels
+    for(const [mode,strict,scope] of [[1,false,shared],[1,true,shared],[3,true,shared]]){
       const engine=new Engine(select(mode),strict)
       const total=new Summary(scope)
       for(const d of data){
